@@ -158,7 +158,6 @@ export const ReviewButton = () => {
                     intent="critical"
                     description={
                         <Checkbox
-                            variant="destructive"
                             isChecked={anonymityWarningChecked}
                             onClick={toggleAnonymityWarning}
                         >
