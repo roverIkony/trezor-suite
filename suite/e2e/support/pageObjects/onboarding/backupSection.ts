@@ -54,22 +54,36 @@ export class BackupSection {
     }
 
     @step()
-    async passThroughShamirBackup(shares: number, threshold: number) {
+    async passThroughShamirBackup(
+        shares: number,
+        threshold: number,
+        { deviceConfirmations = 2 }: { deviceConfirmations?: number } = {},
+    ) {
+        const createBackupButton = this.page.getByTestId('@onboarding/create-backup-button');
+        const continueButton = this.page.getByTestId('@onboarding/continue-button');
+
         // Backup button should be disabled until all checkboxes are checked
-        await expect(this.startButton).toBeDisabled();
+        await expect(createBackupButton).toBeDisabled();
 
         await this.wroteSeedProperlyCheckbox.click();
         await this.madeNoDigitalCopyCheckbox.click();
         await this.willHideSeedCheckbox.click();
 
-        // Create Shamir backup on device
-        await this.startButton.click();
-        await this.devicePrompt.confirmOnDevicePromptIsShown();
+        // Start wallet creation + backup (resetDevice with skip_backup: false)
+        await createBackupButton.click();
 
-        // Adding delay to mitigate race condition; avoids hitting the homescreen
+        // Confirm device prompts (wallet creation, "Back up your wallet", etc.)
+        // Number of prompts varies by firmware/model.
+        await this.devicePrompt.confirmOnDevicePromptIsShown();
+        for (let i = 0; i < deviceConfirmations; i++) {
+            await this.page.waitForTimeout(1000);
+            await this.device.pressYes();
+        }
+
+        // Read and confirm Shamir mnemonic shares on device
         await this.page.waitForTimeout(1000);
         await this.device.readAndConfirmShamirMnemonic({ shares, threshold });
 
-        await this.closeButton.click();
+        await continueButton.click();
     }
 }
