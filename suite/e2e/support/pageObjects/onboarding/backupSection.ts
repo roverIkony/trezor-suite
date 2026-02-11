@@ -69,10 +69,11 @@ export class BackupSection {
         await this.madeNoDigitalCopyCheckbox.click();
         await this.willHideSeedCheckbox.click();
 
-        // Start wallet creation + backup (resetDevice with skip_backup: false)
+        // Start wallet creation + backup atomically (resetDevice with skip_backup: false).
+        // Firmware handles the entire backup flow on device.
         await createBackupButton.click();
 
-        // Confirm device prompts (wallet creation, "Back up your wallet", etc.)
+        // Confirm device prompts (wallet creation, backup confirmation, etc.)
         // Number of prompts varies by firmware/model.
         await this.devicePrompt.confirmOnDevicePromptIsShown();
         for (let i = 0; i < deviceConfirmations; i++) {

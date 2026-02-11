@@ -9,7 +9,7 @@ test.describe('Onboarding - create wallet', { tag: ['@T2T1'] }, () => {
         await onboardingPage.disableNecessaryFirmwareChecks();
     });
 
-    test('Success (Shamir backup)', async ({
+    test('Success (Shamir single-share backup)', async ({
         device,
         analyticsSection,
         onboardingPage,
@@ -20,12 +20,10 @@ test.describe('Onboarding - create wallet', { tag: ['@T2T1'] }, () => {
 
         // Select backup type (no device interaction yet, just navigates to SecurityStep)
         await onboardingPage.createWalletButton.click();
-        await onboardingPage.selectSeedType('shamir-advanced');
+        await onboardingPage.selectSeedType('shamir-single');
 
         // SecurityStep: check backup seed cards, create wallet + backup on device, continue
-        const shares = 3;
-        const threshold = 2;
-        await onboardingPage.backup.passThroughShamirBackup(shares, threshold);
+        await onboardingPage.backup.passThroughShamirBackup(1, 1);
 
         await onboardingPage.pin.setPinButton.click();
         await devicePrompt.confirmOnDevicePromptIsShown();

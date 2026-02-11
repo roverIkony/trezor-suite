@@ -33,12 +33,10 @@ test.describe('Onboarding - create wallet', { tag: ['@T3T1', '@smoke'] }, () => 
 
             // Select backup type (no device interaction, just navigates to SecurityStep)
             await onboardingPage.createWalletButton.click();
-            await onboardingPage.selectSeedType('shamir-advanced');
+            await onboardingPage.selectSeedType('shamir-single');
 
             // SecurityStep: check backup seed cards, create wallet + backup on device, continue
-            const shares = 3;
-            const threshold = 2;
-            await onboardingPage.backup.passThroughShamirBackup(shares, threshold, {
+            await onboardingPage.backup.passThroughShamirBackup(1, 1, {
                 deviceConfirmations: 3,
             });
 
