@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 
 import { Translation } from '@suite/intl';
 import { selectSelectedDevice } from '@suite-common/wallet-core';
-import { exhaustive } from '@trezor/type-utils';
 
 import { resetDevice } from 'src/actions/settings/deviceSettingsActions';
 import { goto } from 'src/actions/suite/routerActions';
@@ -23,8 +22,13 @@ export const SecurityStep = () => {
     const isDeviceLocked = isLocked();
 
     const getResetDeviceParams = useCallback(() => {
+        // All types use skip_backup: false — wallet creation + backup is atomic,
+        // matching native device onboarding. If backup fails, device wipes itself.
         switch (backupType) {
             case 'shamir-single':
+                // Slip39_Single_Extendable — firmware handles single-share Shamir natively,
+                // shows "20 words" without asking for shares/threshold.
+                return { backup_type: 3 as const, skip_backup: false };
             case 'shamir-advanced':
                 return { backup_type: 1 as const, skip_backup: false };
             case '12-words':
@@ -38,6 +42,8 @@ export const SecurityStep = () => {
         updateAnalytics({ backup: 'create' });
         setStatus('in-progress');
 
+        // Wallet creation + backup in one atomic call, same as native device onboarding.
+        // If backup fails, the device wipes itself (skip_backup: false).
         const result = await dispatch(resetDevice(getResetDeviceParams()));
 
         if (result?.success) {
@@ -47,63 +53,59 @@ export const SecurityStep = () => {
         }
     }, [dispatch, getResetDeviceParams, updateAnalytics]);
 
-    const getContent = () => {
-        switch (status) {
-            case 'initial':
-                return (
-                    <OnboardingCard
-                        iconName="trezorBackup"
-                        heading={<Translation id="TR_CREATE_BACKUP" />}
-                        description={<Translation id="TR_ONBOARDING_BACKUP_SUBHEADING" />}
-                        innerActions={
-                            <OnboardingCard.Button
-                                data-testid="@onboarding/create-backup-button"
-                                onClick={handleStart}
-                                isDisabled={!canContinue(backup.userConfirmed, isDeviceLocked)}
-                            >
-                                <Translation id="TR_START_BACKUP" />
-                            </OnboardingCard.Button>
-                        }
-                        outerActions={
-                            <OnboardingCard.SecondaryButton onClick={() => goToPreviousStep()}>
-                                <Translation id="TR_BACK" />
-                            </OnboardingCard.SecondaryButton>
-                        }
+    if (status === 'initial') {
+        return (
+            <OnboardingCard
+                iconName="trezorBackup"
+                heading={<Translation id="TR_CREATE_BACKUP" />}
+                description={<Translation id="TR_ONBOARDING_BACKUP_SUBHEADING" />}
+                innerActions={
+                    <OnboardingCard.Button
+                        data-testid="@onboarding/create-backup-button"
+                        onClick={handleStart}
+                        isDisabled={!canContinue(backup.userConfirmed, isDeviceLocked)}
                     >
-                        <BackupSeedCards />
-                    </OnboardingCard>
-                );
-            case 'in-progress':
-                return (
-                    <OnboardingCard
-                        iconName="trezorBackup"
-                        heading={<Translation id="TR_CREATE_BACKUP" />}
-                        description={<Translation id="TR_ONBOARDING_TREZOR_WILL_DISPLAY_BACKUP" />}
-                        device={device}
-                        isConfirmedOnDevice
-                        isActionAbortable
-                    />
-                );
-            case 'finished':
-                return (
-                    <OnboardingCard
-                        iconName="check"
-                        heading={<Translation id="TR_BACKUP_CREATED" />}
-                        description={<Translation id="TR_BACKUP_FINISHED_TEXT" />}
-                        innerActions={
-                            <OnboardingCard.Button
-                                data-testid="@onboarding/continue-button"
-                                onClick={() => goToNextStep()}
-                            >
-                                <Translation id="TR_BACKUP_FINISHED_BUTTON" />
-                            </OnboardingCard.Button>
-                        }
-                    />
-                );
-            default:
-                return exhaustive(status);
-        }
-    };
+                        <Translation id="TR_START_BACKUP" />
+                    </OnboardingCard.Button>
+                }
+                outerActions={
+                    <OnboardingCard.SecondaryButton onClick={() => goToPreviousStep()}>
+                        <Translation id="TR_BACK" />
+                    </OnboardingCard.SecondaryButton>
+                }
+            >
+                <BackupSeedCards />
+            </OnboardingCard>
+        );
+    }
 
-    return getContent();
+    if (status === 'finished') {
+        return (
+            <OnboardingCard
+                iconName="check"
+                heading={<Translation id="TR_BACKUP_CREATED" />}
+                description={<Translation id="TR_BACKUP_FINISHED_TEXT" />}
+                innerActions={
+                    <OnboardingCard.Button
+                        data-testid="@onboarding/continue-button"
+                        onClick={() => goToNextStep()}
+                    >
+                        <Translation id="TR_BACKUP_FINISHED_BUTTON" />
+                    </OnboardingCard.Button>
+                }
+            />
+        );
+    }
+
+    // In-progress: wallet creation or backup running on device
+    return (
+        <OnboardingCard
+            iconName="trezorBackup"
+            heading={<Translation id="TR_CREATE_BACKUP" />}
+            description={<Translation id="TR_ONBOARDING_TREZOR_WILL_DISPLAY_BACKUP" />}
+            device={device}
+            isConfirmedOnDevice
+            isActionAbortable
+        />
+    );
 };
