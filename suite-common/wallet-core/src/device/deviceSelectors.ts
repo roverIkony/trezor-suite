@@ -409,7 +409,16 @@ export const selectIsDeviceIdCheckSuccess = createMemoizedSelector(
 
 export const selectIsDeviceInvariabilityCheckSuccess = createMemoizedSelector(
     [selectSelectedDevice, selectSelectedPersistentDeviceData],
-    (device, previousData) => deviceInvariabilityCheck({ device, previousData }).success,
+    (device, previousData) => {
+        // just a failsafe in case memoization returned wrong results
+        if (device && previousData && device.id !== previousData.device_id) {
+            console.error('Device invariability check ID mismatch');
+
+            return true;
+        }
+
+        return deviceInvariabilityCheck({ device, previousData }).success;
+    },
 );
 
 export const selectIsPortfolioTrackerDevice = createMemoizedSelector(
