@@ -245,10 +245,10 @@ describe(`${Preloader.name} component`, () => {
                     transport: { transports: [createTransportInfo({ type: 'BridgeTransport' })] },
                 },
                 device: {
-                    selectedDevice: {
+                    selectedDevice: mockSuiteDevice({
                         transportSessionOwner: 'foo',
                         type: 'unacquired',
-                    },
+                    }),
                 },
             }),
         );
@@ -272,11 +272,11 @@ describe(`${Preloader.name} component`, () => {
                     transport: { transports: [createTransportInfo({ type: 'WebUsbTransport' })] },
                 },
                 device: {
-                    selectedDevice: {
+                    selectedDevice: mockSuiteDevice({
                         type: 'unreadable',
                         error: 'unable to open device',
                         hid: true,
-                    },
+                    }),
                 },
             }),
         );
@@ -301,10 +301,10 @@ describe(`${Preloader.name} component`, () => {
                     transport: { transports: [createTransportInfo({ type: 'BridgeTransport' })] },
                 },
                 device: {
-                    selectedDevice: {
+                    selectedDevice: mockSuiteDevice({
                         type: 'unreadable',
                         error: 'LIBUSB_ERROR_ACCESS',
-                    },
+                    }),
                 },
             }),
         );
@@ -330,10 +330,10 @@ describe(`${Preloader.name} component`, () => {
                     transport: { transports: [createTransportInfo({ type: 'BridgeTransport' })] },
                 },
                 device: {
-                    selectedDevice: {
+                    selectedDevice: mockSuiteDevice({
                         type: 'unreadable',
                         error: 'LIBUSB_ERROR_ACCESS',
-                    },
+                    }),
                 },
             }),
         );
@@ -356,10 +356,10 @@ describe(`${Preloader.name} component`, () => {
                     transport: { transports: [createTransportInfo({ type: 'BridgeTransport' })] },
                 },
                 device: {
-                    selectedDevice: {
+                    selectedDevice: mockSuiteDevice({
                         type: 'unreadable',
                         error: 'Unexpected error',
-                    },
+                    }),
                 },
             }),
         );
@@ -382,10 +382,10 @@ describe(`${Preloader.name} component`, () => {
                     transport: { transports: [createTransportInfo({ type: 'BridgeTransport' })] },
                 },
                 device: {
-                    selectedDevice: {
+                    selectedDevice: mockSuiteDevice({
                         transportSessionOwner: 'foo',
                         features: undefined,
-                    },
+                    }),
                 },
             }),
         );
