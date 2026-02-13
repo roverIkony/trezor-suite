@@ -39,6 +39,7 @@ import {
 } from './deviceConstants';
 import { DeviceRootState } from './deviceReducer';
 import { deviceInvariabilityCheck } from './services/deviceInvariabilityCheck';
+import { getIsDeviceIdValid } from './services/getIsDeviceIdValid';
 
 const createMemoizedSelector = createWeakMapSelector.withTypes<DeviceRootState>();
 
@@ -399,6 +400,11 @@ export const selectWasFwHashCheckOtherErrorLastTime = createMemoizedSelector(
 
         return lastHashCheck && !lastHashCheck.success && lastHashCheck.error === 'other-error';
     },
+);
+
+export const selectIsDeviceIdCheckSuccess = createMemoizedSelector(
+    [selectSelectedDevice],
+    device => getIsDeviceIdValid(device) === true,
 );
 
 export const selectIsDeviceInvariabilityCheckSuccess = createMemoizedSelector(

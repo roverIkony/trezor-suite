@@ -6,13 +6,12 @@ import {
 } from '@suite-common/firmware-authenticity';
 import { Feature, selectIsFeatureDisabled } from '@suite-common/message-system';
 import {
-    getIsDeviceIdValid,
     selectFirmwareHashCheckError,
     selectFirmwareRevisionCheckError,
+    selectIsDeviceIdCheckSuccess,
     selectIsDeviceInvariabilityCheckSuccess,
     selectIsEntropyCheckFailed,
     selectIsFirmwareAuthenticityCheckDismissed,
-    selectSelectedDevice,
 } from '@suite-common/wallet-core';
 
 import { AppState } from 'src/types/suite';
@@ -98,7 +97,7 @@ export const selectIsEntropyCheckEnabledAndFailed = (state: AppState) => {
 
 export const selectIsDeviceIdCheckEnabledAndFailed = (state: AppState) => {
     const isDisabledByMessageSystem = selectIsFeatureDisabled(state, Feature.idCheck);
-    const isDeviceIdValid = getIsDeviceIdValid(selectSelectedDevice(state));
+    const isDeviceIdValid = selectIsDeviceIdCheckSuccess(state);
 
     return !isDisabledByMessageSystem && !isDeviceIdValid;
 };
