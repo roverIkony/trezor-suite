@@ -124,7 +124,10 @@
         "@sentry/types": "10.38.0",
         "@sentry/node": "10.38.0",
         "@sentry/node-core": "10.38.0",
-        "expo-build-properties": "~1.0.10"
+        "expo-build-properties": "~1.0.10",
+        "@evolu/common": "github:evoluhq/evolu#workspace=@evolu/common&head=common-v8",
+        "@evolu/web": "github:evoluhq/evolu#workspace=@evolu/web&head=common-v8",
+        "@evolu/react-native": "github:evoluhq/evolu#workspace=@evolu/react-native&head=common-v8"
     },
     "devDependencies": {
         "@babel/cli": "7.28.6",
