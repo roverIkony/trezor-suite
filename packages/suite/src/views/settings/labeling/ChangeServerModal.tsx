@@ -7,7 +7,6 @@ import { Translation, useTranslation } from '@suite/intl';
 import { selectSuiteSyncRelayUrl } from '@suite-common/suite-sync';
 import {
     ChangeServerModalFields,
-    SUITE_SYNC_SERVER_TYPE_OPTIONS,
     SUITE_SYNC_SERVER_TYPE_OPTIONS_MAP,
     SuiteSyncServerTypeOption,
     createChangeSuiteSyncServerSchema,
@@ -36,11 +35,16 @@ export const ChangeServerModal = ({ onCancel }: ChangeServerModalProps) => {
     );
 
     const translatedOptionsMap = useMemo(
-        () =>
-            SUITE_SYNC_SERVER_TYPE_OPTIONS.map(option => ({
-                ...option,
-                label: translationString(option.label),
-            })),
+        () => [
+            {
+                value: SUITE_SYNC_SERVER_TYPE_OPTIONS_MAP.default.value,
+                label: translationString('TR_SUITE_SYNC_SERVER_TREZOR_DEFAULT'),
+            },
+            {
+                value: SUITE_SYNC_SERVER_TYPE_OPTIONS_MAP.custom.value,
+                label: translationString('TR_SUITE_SYNC_SERVER_CUSTOM'),
+            },
+        ],
         [translationString],
     );
 
