@@ -145,13 +145,17 @@ export const thpLoop = async ({
                         phase = ThpLoopState.DONE;
                         break;
                     default:
-                        debug(`READ_ACK received response`);
-                        if (thpState.isPiggybackAckAvailable && ackBit !== thpState.sendAckBit) {
+                        if (
+                            thpState.isPiggybackAckAvailable &&
+                            ackResult.payload.messageType === THP_CONTROL_BYTE.ENCRYPTED &&
+                            ackBit !== thpState.sendAckBit
+                        ) {
                             debug(`READ_ACK received response with unexpected ThpAck bit`);
-                            // TODO what to do here?
+                            phase = ThpLoopState.WRITE_REQUEST;
+                            break;
                         }
 
-                        console.warn('RESP WITH ACK BIT?', ackBit);
+                        debug(`READ_ACK received response`);
                         result = ackResult;
                         phase = ThpLoopState.SEND_ACK;
                         break;
@@ -194,7 +198,6 @@ export const thpLoop = async ({
                     break;
                 }
 
-                const { ackBit } = protocolThp.readThpHeader(receiveResult.payload.header);
                 switch (receiveResult.payload.messageType) {
                     case THP_CONTROL_BYTE.ACK_MESSAGE:
                         break; // keep reading
@@ -206,10 +209,6 @@ export const thpLoop = async ({
                         result = receiveResult;
                         phase = ThpLoopState.SEND_ACK;
 
-                        if (thpState.isPiggybackAckAvailable && ackBit !== thpState.sendAckBit) {
-                            debug(`READ_RESPONSE with unexpected ThpAck bit`);
-                            // TODO what to do here?
-                        }
                         break;
                 }
 
