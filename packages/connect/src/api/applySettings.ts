@@ -46,6 +46,10 @@ export default class ApplySettings extends AbstractMethod<'applySettings', PROTO
             this.params.homescreen_length = homescreenBytes.length;
         }
 
+        if (homescreenBytes !== undefined) {
+            this.device.startPiggybackAck();
+        }
+
         let response = await cmd.typedCall(
             'ApplySettings',
             ['DataChunkRequest', 'Success'],
@@ -61,6 +65,8 @@ export default class ApplySettings extends AbstractMethod<'applySettings', PROTO
                 data_chunk,
             });
         }
+
+        await this.device.stopPiggybackAck();
 
         return response.message;
     }
