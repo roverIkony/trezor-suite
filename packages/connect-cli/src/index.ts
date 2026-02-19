@@ -90,6 +90,81 @@ const fwUpdate = (device: Device) =>
         baseUrl: path.resolve(__dirname, '../connect-data/files'),
     });
 
+const signTx = async (device: Device) => {
+    await TrezorConnect.blockchainSetCustomBackend({
+        coin: 'testnet',
+        blockchainLink: {
+            type: 'blockbook',
+            url: ['https://tbtc1.trezor.io/'],
+        },
+    });
+
+    const inputs = [];
+    for (let i = 0; i < 10; i++) {
+        inputs.push({
+            address_n: `m/44'/1'/1'/0/${i}`,
+            prev_hash: '3019487f064329247daad245aed7a75349d09c14b1d24f170947690e030f5b20',
+            prev_index: i,
+            amount: 14598,
+        });
+    }
+
+    const outputs = [];
+    for (let i = 0; i < 4; i++) {
+        const output = {
+            address: 'momtnzR3XqXgDSsFmd8gkGxUiHZLde3RmA',
+            amount: 1129,
+            script_type: 'PAYTOADDRESS',
+        };
+
+        outputs.push(output);
+    }
+
+    const signTxStart = Date.now();
+    let br1 = 0;
+    let br2 = 0;
+    TrezorConnect.on('ui-button', event => {
+        if (event.code === 'ButtonRequest_SignTx') {
+            br2 = Date.now();
+        }
+        if (event.code === 'ButtonRequest_ConfirmOutput') {
+            br1 = Date.now();
+        }
+    });
+
+    return TrezorConnect.signTransaction({
+        device,
+        coin: 'Testnet',
+        // serialize: false,
+        // inputs: inputsTr,
+        inputs,
+        outputs: [
+            {
+                address: 'mnY26FLTzfC94mDoUcyDJh1GVE3LuAUMbs',
+                // amount: 3 * 1129 - 1129,
+                amount: inputs.length * 14_598 - 60_000,
+            },
+            // ...outputs,
+        ],
+    }).then(response => {
+        console.warn('Signed----');
+        console.warn('Time from start:', Date.now() - signTxStart);
+        console.warn('Time from output confirm:', Date.now() - br1);
+        console.warn('Time from hold to sign:', Date.now() - br2);
+
+        return response;
+    });
+};
+
+const changeLang = (device: Device) => {
+    console.warn('change');
+
+    return TrezorConnect.changeLanguage({
+        device,
+        language: 'de',
+    });
+};
+
 const runTestCase = async (device: Device) => {
     const { method } = args;
     if (method === 'none') {
@@ -103,6 +178,24 @@ const runTestCase = async (device: Device) => {
         result = await fwUpdate(device);
     } else if (method === 'get-credentials') {
         result = await TrezorConnect.thpGetCredentials({ device });
+    } else if (method === 'sign-tx') {
+        result = await signTx(device);
+    } else if (method === 'change-lang') {
+        result = await changeLang(device);
+    } else if (method === 'homescreen') {
+        const buff = fs.readFileSync(
+            // '../trezor-firmware/tests/device_tests/test_bg_eckhart.jpg',
+            path.resolve(
+                __dirname,
+                '../../suite-data/files/images/homescreens/COLOR_520x380/original_t3w1.jpg',
+            ),
+        );
+
+        result = await TrezorConnect.applySettings({
+            device,
+            homescreen: buff.toString('hex'),
+            // display_rotation: 'West',
+        });
     } else {
         result = await TrezorConnect.getAddress({
             device,
