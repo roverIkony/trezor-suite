@@ -299,7 +299,10 @@ export class BridgeTransport extends AbstractTransport {
                 if (!response.success) {
                     return response;
                 }
-                if (protocol.name === 'v2' && thpState && !thpState.isPiggybackAckEnabled) {
+                if (thpState) {
+                    if (thpState.isPiggybackAckEnabled) {
+                        thpState.enablePiggybackAck(false);
+                    }
                     thpState.sync('send', name);
                 }
 
