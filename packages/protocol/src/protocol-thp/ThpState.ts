@@ -204,9 +204,11 @@ export class ThpState {
 
     sync(type: 'send' | 'recv', messageType: string) {
         // check if syncBit should be updated
-        const updateSyncBit = !['ThpCreateChannelRequest', 'ThpCreateChannelResponse'].includes(
-            messageType,
-        );
+        const updateSyncBit = ![
+            'ThpAck',
+            'ThpCreateChannelRequest',
+            'ThpCreateChannelResponse',
+        ].includes(messageType);
         if (updateSyncBit) {
             this.updateAckBit(type);
             this.updateSyncBit(type);
