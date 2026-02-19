@@ -129,9 +129,9 @@ export const thpLoop = async ({
                     break;
                 }
 
+                const { ackBit } = protocolThp.readThpHeader(ackResult.payload.header);
                 switch (ackResult.payload.messageType) {
                     case THP_CONTROL_BYTE.ACK_MESSAGE: {
-                        const { ackBit } = protocolThp.readThpHeader(ackResult.payload.header);
                         if (ackBit === thpState.sendAckBit) {
                             phase = ThpLoopState.READ_RESPONSE;
                         } else {
@@ -146,6 +146,12 @@ export const thpLoop = async ({
                         break;
                     default:
                         debug(`READ_ACK received response`);
+                        if (thpState.isPiggybackAckAvailable && ackBit !== thpState.sendAckBit) {
+                            debug(`READ_ACK received response with unexpected ThpAck bit`);
+                            // TODO what to do here?
+                        }
+
+                        console.warn('RESP WITH ACK BIT?', ackBit);
                         result = ackResult;
                         phase = ThpLoopState.SEND_ACK;
                         break;
@@ -188,6 +194,7 @@ export const thpLoop = async ({
                     break;
                 }
 
+                const { ackBit } = protocolThp.readThpHeader(receiveResult.payload.header);
                 switch (receiveResult.payload.messageType) {
                     case THP_CONTROL_BYTE.ACK_MESSAGE:
                         break; // keep reading
@@ -198,6 +205,11 @@ export const thpLoop = async ({
                     default:
                         result = receiveResult;
                         phase = ThpLoopState.SEND_ACK;
+
+                        if (thpState.isPiggybackAckAvailable && ackBit !== thpState.sendAckBit) {
+                            debug(`READ_RESPONSE with unexpected ThpAck bit`);
+                            // TODO what to do here?
+                        }
                         break;
                 }
 
@@ -207,11 +219,7 @@ export const thpLoop = async ({
             case ThpLoopState.SEND_RECENT_ACK: {
                 debug('SEND_RECENT_ACK');
 
-                const prevState = new protocolThp.ThpState();
-                prevState.deserialize({ ...thpState.serialize() });
-                prevState.updateAckBit('recv'); // downgrade ackBit
-
-                const chunk = protocolThp.encodeAck(prevState);
+                const chunk = protocolThp.encodePreviousAck(thpState);
                 const ackResult = await apiWrite(chunk, signal);
                 if (!ackResult.success) {
                     return ackResult;
@@ -227,9 +235,9 @@ export const thpLoop = async ({
 
             case ThpLoopState.SEND_ACK: {
                 const isAckExpected = protocolThp.isAckExpected(thpState.expectedResponses || []);
-                debug(`SEND_ACK ${isAckExpected}`);
+                debug(`SEND_ACK ${isAckExpected} with piggyback ${thpState.isPiggybackAckEnabled}`);
 
-                if (!skipAck && isAckExpected) {
+                if (!skipAck && isAckExpected && !thpState.isPiggybackAckEnabled) {
                     const ack = await apiWrite(protocolThp.encodeAck(thpState), signal);
                     if (!ack.success) {
                         return ack;
