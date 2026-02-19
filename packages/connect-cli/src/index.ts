@@ -187,7 +187,8 @@ const runTestCase = async (device: Device) => {
             // '../trezor-firmware/tests/device_tests/test_bg_eckhart.jpg',
             path.resolve(
                 __dirname,
-                '../../suite-data/files/images/homescreens/COLOR_520x380/original_t3w1.jpg',
+                // bad format '../../suite-data/files/images/homescreens/COLOR_520x380/original_t3w1.jpg',
+                '../../suite-data/files/images/homescreens/COLOR_520x380/pizza-slices.jpg',
             ),
         );
 
