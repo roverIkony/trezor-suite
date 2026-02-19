@@ -370,7 +370,9 @@ export abstract class AbstractApiTransport extends AbstractTransport {
                         signal,
                         logger: this.logger,
                     });
-                    thpState?.sync('send', name);
+                    if (thpState && !thpState.isPiggybackAckEnabled) {
+                        thpState.sync('send', name);
+                    }
                 } else {
                     sendResult = await sendChunks(chunks, apiWrite);
                 }
