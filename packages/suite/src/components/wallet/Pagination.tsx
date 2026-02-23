@@ -69,8 +69,12 @@ export interface GetPagesProps {
 export type Page = number | '...';
 
 export const getPages = ({ currentPage: page, totalPages: total }: GetPagesProps): Page[] => {
+    if (total <= 0) {
+        return [];
+    }
+
     if (total <= 7) {
-        return [...Array(total)].map((_, i) => i + 1);
+        return [...Array.from({ length: total })].map((_, i) => i + 1);
     }
 
     if (page <= 4) {
