@@ -16,6 +16,9 @@ import {
     mapSuiteUpdateToClick,
 } from './updateQuickActionTypes';
 
+/** Banner entrance animation runs only once per session to avoid re-animating on route changes. */
+let hasBannerAnimatedInSession = false;
+
 type UpdateNotificationBannerProps = {
     updateStatusDevice: UpdateStatusDevice;
     updateStatusSuite: UpdateStatusSuite;
@@ -110,13 +113,22 @@ export const UpdateNotificationBanner = ({
         },
     };
 
+    const shouldAnimateEntrance = !hasBannerAnimatedInSession;
+
+    const handleAnimationComplete = () => {
+        if (!hasBannerAnimatedInSession) {
+            hasBannerAnimatedInSession = true;
+        }
+    };
+
     return (
         <ElevationContext baseElevation={0}>
             <motion.div
                 variants={variants}
-                initial="initial"
+                initial={shouldAnimateEntrance ? 'initial' : 'drop'}
                 exit="exit"
-                animate={['drop', 'shake']}
+                animate={shouldAnimateEntrance ? ['drop', 'shake'] : 'drop'}
+                onAnimationComplete={shouldAnimateEntrance ? handleAnimationComplete : undefined}
             >
                 <Card
                     onClick={handleOnClick}
