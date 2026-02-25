@@ -7,107 +7,28 @@
 
 ### 1. Expect-Based Retry (Full Operation Retry)
 
-**When**: UI operation fails intermittently (dropdown selection, navigation).  
-**How**: Wrap logic in `expect().toPass()` - retries entire block with exponential backoff.
-
-```typescript
-await expect(async () => {
-    await dropdown.scrollIntoViewIfNeeded();
-    if (!(await option.isVisible())) await dropdown.click();
-    await expect(option).toBeVisible();
-    await option.click();
-}).toPass({ timeout: 10_000 });
-```
+Wrap the full flaky operation in `expect(async () => { ... }).toPass({ timeout })`. The entire block retries with exponential backoff. Use for UI operations that fail intermittently (dropdown selection, navigation).
 
 ### 2. Poll-Based Retry (Value Polling)
 
-**When**: Waiting for a value/count to change (analytics requests, state changes).  
-**How**: Poll a specific function until condition met.
-
-```typescript
-await expect
-    .poll(() => this.requests.length, `Need ${expectedCount} requests, have ${current}`)
-    .toBeGreaterThanOrEqual(expectedCount);
-```
+Use `expect.poll(() => fn, message).toBeGreaterThanOrEqual(n)` to poll a specific value until a condition is met. Use for analytics request counts, state change counters.
 
 ### 3. Redux State Waits
 
-**When**: Activity completes in background with no UI indicator—cannot use expect polling.  
-**How**: Await specific properties in the Redux state.
-
-```typescript
-const isFiatRateLoadingFlag = `wallet.fiat.current.${networkSymbolOrTokenId}-${fiatCurrencyCode}.isLoading`;
-await this.page.expectReduxObjectToEqual(isFiatRateLoadingFlag, false);
-await button.click();
-```
+Use `page.expectReduxObjectNotToBeEmpty()`, `page.expectReduxObjectToEqual()`, or `page.expectReduxSubtreeToContain()` before actions that have race conditions in automation. To find the right property to wait on, use `page.runWithReduxDump()` — it writes before/after state snapshots to disk; diff the files to identify what changed.
 
 ---
 
 ## Device Interaction (Critical)
 
-### Device Prompts
-
-**Always**: Check visibility **before** device action.
-
-```typescript
-// Regular confirmation
-await devicePrompt.confirmOnDevicePromptIsShown();
-await device.pressYes();
-
-// Multi-step transaction - verify final completion
-await devicePrompt.waitForFinalPromptAndConfirm();
-// Checks: prompt shown → action pressed → "Confirmed" state
-```
+**Always** verify the device prompt is shown **before** triggering a device action (`device.pressYes()`, etc.). Use `devicePrompt.confirmOnDevicePromptIsShown()` or `devicePrompt.waitForFinalPromptAndConfirm()` for multi-step flows.
+Verify display before action: use `device.expectToContainOnDisplay()` before `device.pressYes()`
 
 ---
 
 ## Network Waits (Race Condition Prevention)
 
-**Golden Rule**: Create promise **before** triggering action.
-
-```typescript
-// ❌ WRONG - Request fires between lines
-await page.waitForRequest(...);
-await someAction();
-
-// ✅ CORRECT
-const requestPromise = page.waitForRequest(...);
-await someAction();
-const request = await requestPromise;
-```
-
----
-
-## Redux State Waits (Race Condition Prevention)
-
-**Pattern**: Poll Redux state before actions that have race conditions in automation (but not impacting users).
-
-```typescript
-// Wait for specific Redux path to become non-empty
-await page.expectReduxObjectNotToBeEmpty('wallet.accounts', { timeout: 10_000 });
-await page.expectReduxObjectToEqual('device.mode', 'normal', { timeout: 5_000 });
-
-// Search Redux subtree for nested value
-await page.expectReduxSubtreeToContain('wallet', 'accounts.0.id', expectedAccountId);
-```
-
-**Identify Property to Wait For**: Use `runWithReduxDump()` to snapshot state before/after action.
-
-```typescript
-// Runs action, writes before/after Redux dumps, then fails test
-await page.runWithReduxDump(
-    async () => {
-        await someAction();
-        await page.waitForTimeout(1000); // waiting for the redux change
-    },
-    { slice: 'wallet', filePrefix: 'swap_action' },
-);
-await someButton.click(); // action that has race condition
-// Outputs: swap_action_before_*.json, swap_action_after_*.json
-// Diff files to find which property changed, then wait for it above
-```
-
-**When to Use**: Before resorting to `waitForTimeout()`. Replaces delays with deterministic state checks.
+**Golden Rule**: Create the `waitForRequest` promise **before** triggering the action that fires the request, not after.
 
 ---
 

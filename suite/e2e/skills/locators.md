@@ -23,109 +23,38 @@ Does element have data-testid?
 
 ### PRIMARY: TestID Locators
 
-**RULE:** Apply getByTestId() to ALL elements with data-testid attribute.
-
 **FORMAT:** `@category/subcategory/element[/property]`
 
-**Components:**
-
-- `@` = prefix (required)
-- `category` ∈ {staking, trading, wallet, modal, account, send, fee-card} (required)
-- `subcategory` = context (form, rewards-item, input) (required)
-- `element` = target (date, crypto-amount, button) (required)
-- `/property` = variant (with-symbol, amount, high-rate) (optional)
-
-**Valid Examples:**
-
-```typescript
-this.page.getByTestId('@staking/rewards-item');
-this.page.getByTestId('@trading/form/crypto-input');
-this.page.getByTestId('@trading/form/fiat-currency-select/option/czk');
-this.page.getByTestId('@fee-card/economy-card');
-```
-
-**Page Object Pattern:**
-
-```typescript
-export class RewardsList {
-    readonly rewardItems: Locator;
-    readonly itemDate: Locator;
-    readonly itemCryptoAmount: Locator;
-
-    constructor(private readonly page: Page) {
-        this.rewardItems = this.page.getByTestId('@staking/rewards-item');
-        this.itemDate = this.page.getByTestId('@staking/rewards-item/date');
-        this.itemCryptoAmount = this.page.getByTestId('@staking/rewards-item/crypto-amount');
-    }
-}
-```
+- `@` prefix required
+- `category` ∈ {staking, trading, wallet, modal, account, send, fee-card}
+- `subcategory` = context (form, rewards-item, input)
+- `element` = target (date, crypto-amount, button)
+- `/property` = variant (optional)
 
 ### SECONDARY: Chained Locators
 
-**When:** Multiple elements match same testid pattern
-**Do:** Get parent first, then query child within context
+When multiple elements share the same testid pattern, get the parent first and query the child within it.
 
-```typescript
-const modal = this.page.getByTestId('@trading/selected-offer');
-const provider = modal.getByTestId('@trading/form/info/provider');
-```
-
-**When NOT to use:** If unique testid exists without parent—use PRIMARY strategy directly.
+**Do not use** if a unique testid exists without a parent—use PRIMARY directly.
 
 ### TERTIARY: Parameterized Locators
 
-**When:** TestID contains dynamic segment (token, currency, code)
-**Do:** Parameterize as method returning Locator
-
-```typescript
-readonly countryOption = (code: string) =>
-    this.page.getByTestId(`@trading/form/country-select/option/${code}`);
-
-readonly fractionButton = (amount: '10%' | 'Max') =>
-    this.page.getByRole('button', { name: amount });
-
-// USAGE
-await this.countryOption('CZ').click();
-await this.fractionButton('Max').click();
-```
+When the testid contains a dynamic segment (token, currency, code), declare a method returning `Locator` as a `readonly` property.
 
 ---
 
 ## Forbidden Patterns (MUST_NOT)
 
-❌ CSS class selectors – Breaks on CSS refactor
-
-```typescript
-this.page.locator('.button-primary');
-```
-
-❌ XPath with indices – Brittle, breaks on DOM changes
-
-```typescript
-this.page.locator('//button[3]');
-```
-
-❌ Text-only selectors – Fragile to copy/i18n changes
-
-```typescript
-this.page.getByText('Claim Rewards').click();
-```
-
-❌ Hardcoded timeouts – Unreliable, causes flaky tests
-
-```typescript
-await page.waitForTimeout(2000);
-```
+❌ CSS class selectors – breaks on CSS refactor: `this.page.locator('.button-primary')`
+❌ XPath with indices – brittle, breaks on DOM changes: `this.page.locator('//button[3]')`
+❌ Text-only selectors – fragile to copy/i18n: `this.page.getByText('Claim Rewards')`
+❌ Hardcoded timeouts: `await page.waitForTimeout(2000)`
 
 ---
 
 ## Naming Rules (MUST_FOLLOW)
 
-✅ VALID: `@staking/rewards-item`, `@trading/form/crypto-input`, `@fee-card/economy-rate`
-❌ INVALID: `rewards-item`, `@rewards-item`, `@trading/input`, `@staking/rewardsItem`
-
 **Regex validation:** `^@[a-z-]+/[a-z-]+/[a-z-]+(/[a-z0-9-]+)?$`
 
-**Valid categories:** staking, trading, wallet, modal, account, send, fee-card
-
----
+✅ VALID: `@staking/rewards-item`, `@trading/form/crypto-input`, `@fee-card/economy-rate`
+❌ INVALID: `rewards-item`, `@rewards-item`, `@trading/input`, `@staking/rewardsItem`
