@@ -1,28 +1,19 @@
 import { createWeakMapSelector, returnStableArrayIfEmpty } from '@suite-common/redux-utils';
 import {
     TokenDefinitionsRootState,
-    TransactionWithFiatAmount,
     getIsPhishingTransaction,
     selectNetworkTokenDefinitions,
 } from '@suite-common/token-definitions';
-import {
-    Account,
-    AccountKey,
-    Timestamp,
-    TokenAddress,
-    WalletAccountTransaction,
-} from '@suite-common/wallet-types';
+import { NetworkSymbol } from '@suite-common/wallet-config';
+import { Account, AccountKey, WalletAccountTransaction } from '@suite-common/wallet-types';
 import {
     getConfirmations,
-    getFiatRateKey,
     isCardanoStakingTx,
     isClaimTx,
     isPending,
     isStakeTx,
     isStakeTypeTx,
     isUnstakeTx,
-    roundTimestampToNearestPastHour,
-    toFiatCurrency,
 } from '@suite-common/wallet-utils';
 import { typedObjectKeys } from '@trezor/utils';
 
@@ -33,6 +24,7 @@ import {
     BlockchainRootState,
     selectBlockchainHeightBySymbol,
 } from '../blockchain/blockchainReducer';
+import { selectHistoricFiatRates } from '../fiat-rates/fiatRatesSelectors';
 import { FiatRatesRootState } from '../fiat-rates/fiatRatesTypes';
 import { isAccountStakingActive } from '../stake/stakeUtils';
 
@@ -157,41 +149,22 @@ export const selectTransactionIsMarkedAsNotScam = (
     return state.wallet.transactions.phishing[accountKey]?.includes(txid);
 };
 
-const getHistoricTxUsdFiatAmount = (
-    state: FiatRatesRootState,
-    transaction: WalletAccountTransaction,
-    contractAddress?: TokenAddress,
+export const selectAccountTransactionsMarkedAsNotScam = (
+    state: TransactionsRootState,
+    accountKey: AccountKey,
+) => state.wallet.transactions.phishing[accountKey] ?? [];
+
+export const selectPhishingTransactionsContext = (
+    state: TokenDefinitionsRootState & TransactionsRootState & FiatRatesRootState,
+    accountKey: AccountKey,
+    symbol: NetworkSymbol,
 ) => {
-    const fiatRateKey = getFiatRateKey(transaction.symbol, 'usd', contractAddress);
-    const roundedTimestamp = roundTimestampToNearestPastHour(transaction.blockTime as Timestamp);
+    const historicRates = selectHistoricFiatRates(state);
+    const tokenDefinitions = selectNetworkTokenDefinitions(state, symbol);
+    const txsMarkedAsNotScam = selectAccountTransactionsMarkedAsNotScam(state, accountKey);
 
-    const fiatRate = state.wallet.fiat?.['historic']?.[fiatRateKey]?.[roundedTimestamp];
-    const fiatAmount = fiatRate
-        ? toFiatCurrency({ amount: transaction.amount, rate: fiatRate })
-        : undefined;
-
-    return fiatAmount?.toString();
+    return { tokenDefinitions, txsMarkedAsNotScam, historicRates };
 };
-
-const enhanceTxWithHistoricFiatRates = (
-    state: FiatRatesRootState,
-    transaction: WalletAccountTransaction,
-): TransactionWithFiatAmount => ({
-    ...transaction,
-    amountInFiat: getHistoricTxUsdFiatAmount(state, transaction),
-    tokens: transaction.tokens.map(token => ({
-        ...token,
-        amountInFiat: getHistoricTxUsdFiatAmount(
-            state,
-            transaction,
-            token.contract as TokenAddress,
-        ),
-    })),
-    internalTransfers: transaction.internalTransfers.map(internalTransfer => ({
-        ...internalTransfer,
-        amountInFiat: getHistoricTxUsdFiatAmount(state, transaction),
-    })),
-});
 
 export const selectIsPhishingTransaction = (
     state: TokenDefinitionsRootState &
@@ -204,15 +177,15 @@ export const selectIsPhishingTransaction = (
     const transaction = selectTransactionByAccountKeyAndTxid(state, accountKey, txid);
     if (!transaction) return false;
 
-    const tokenDefinitions = selectNetworkTokenDefinitions(state, transaction.symbol);
-    if (!tokenDefinitions) return false;
+    const { tokenDefinitions, txsMarkedAsNotScam, historicRates } =
+        selectPhishingTransactionsContext(state, accountKey, transaction.symbol);
 
-    const isMarkedAsNotScam = selectTransactionIsMarkedAsNotScam(state, txid, accountKey);
-    if (isMarkedAsNotScam) return false;
-
-    const enhancedTransaction = enhanceTxWithHistoricFiatRates(state, transaction);
-
-    return getIsPhishingTransaction(enhancedTransaction, tokenDefinitions);
+    return getIsPhishingTransaction({
+        transaction,
+        tokenDefinitions,
+        historicRates,
+        txsMarkedAsNotScam,
+    });
 };
 
 export const selectAccountStakeTypeTransactions = createMemoizedSelector(

@@ -1,10 +1,6 @@
 import { BigNumber } from '@trezor/utils';
 
-import {
-    DUST_PHISHING_THRESHOLD,
-    TokenTransferWithFiatAmount,
-    TransactionWithFiatAmount,
-} from '../antiFraud';
+import { DUST_PHISHING_THRESHOLD, TransactionWithFiatAmount } from '../antiFraud';
 import type { TokenDefinitions } from '../tokenDefinitionsTypes';
 
 const DUST_UNIT = new BigNumber(DUST_PHISHING_THRESHOLD).dividedBy(10);
@@ -43,7 +39,8 @@ export const getIsDustValuePhishingFixtures = [
     {
         testName: 'transaction with zero native token and one exact-dust token',
         transaction: {
-            tokens: [{ amountInFiat: EXACT_DUST } as TokenTransferWithFiatAmount],
+            amountInFiat: '0',
+            tokens: [{ amountInFiat: EXACT_DUST }],
             internalTransfers: [],
         } as unknown as TransactionWithFiatAmount,
         result: true,
@@ -51,7 +48,8 @@ export const getIsDustValuePhishingFixtures = [
     {
         testName: 'transaction with zero native token and one below-dust token',
         transaction: {
-            tokens: [{ amountInFiat: BELOW_DUST } as TokenTransferWithFiatAmount],
+            amountInFiat: '0',
+            tokens: [{ amountInFiat: BELOW_DUST }],
             internalTransfers: [],
         } as unknown as TransactionWithFiatAmount,
         result: true,
@@ -59,7 +57,8 @@ export const getIsDustValuePhishingFixtures = [
     {
         testName: 'transaction with zero native token and one above-dust token',
         transaction: {
-            tokens: [{ amountInFiat: ABOVE_DUST } as TokenTransferWithFiatAmount],
+            amountInFiat: '0',
+            tokens: [{ amountInFiat: ABOVE_DUST }],
             internalTransfers: [],
         } as unknown as TransactionWithFiatAmount,
         result: false,
@@ -67,6 +66,7 @@ export const getIsDustValuePhishingFixtures = [
     {
         testName: 'transaction with zero native token and exact-dust tokens',
         transaction: {
+            amountInFiat: '0',
             tokens: [
                 {
                     amountInFiat: new BigNumber(EXACT_DUST).dividedBy(2).toString(),
@@ -82,6 +82,7 @@ export const getIsDustValuePhishingFixtures = [
     {
         testName: 'transaction with zero native token and below-dust tokens',
         transaction: {
+            amountInFiat: '0',
             tokens: [
                 {
                     amountInFiat: new BigNumber(EXACT_DUST)
@@ -100,6 +101,7 @@ export const getIsDustValuePhishingFixtures = [
     {
         testName: 'transaction with zero native token and above-dust tokens',
         transaction: {
+            amountInFiat: '0',
             tokens: [
                 {
                     amountInFiat: new BigNumber(EXACT_DUST).dividedBy(2).plus(DUST_UNIT).toString(),
@@ -224,7 +226,7 @@ export const getIsDustValuePhishingFixtures = [
             tokens: [{ amountInFiat: '0' }, { amountInFiat: '0' }],
             internalTransfers: [],
         } as unknown as TransactionWithFiatAmount,
-        result: false,
+        result: true,
     },
 ];
 

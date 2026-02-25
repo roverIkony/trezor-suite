@@ -51,7 +51,13 @@ describe('getIsPhishingTransaction', () => {
     getIsPhishingTransactionFixtures.forEach(
         ({ testName, transaction, tokenDefinitions, result }) => {
             test(testName, () => {
-                expect(getIsPhishingTransaction(transaction, tokenDefinitions)).toBe(result);
+                expect(
+                    getIsPhishingTransaction({
+                        transaction,
+                        tokenDefinitions,
+                        txsMarkedAsNotScam: [],
+                    }),
+                ).toBe(result);
             });
         },
     );

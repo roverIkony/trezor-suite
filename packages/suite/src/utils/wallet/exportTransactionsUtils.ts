@@ -142,17 +142,23 @@ const makePdf = (
 const prepareContent = (
     data: Data,
     tokenDefinitions: TokenDefinitions,
+    txsMarkedAsNotScam: string[],
     historicFiatRates?: RatesByTimestamps,
 ): Fields[] => {
     const { transactions, symbol, baseCurrencyCode } = data;
 
     return transactions
+        .filter(
+            t =>
+                !getIsPhishingTransaction({
+                    transaction: t,
+                    tokenDefinitions,
+                    historicRates: historicFiatRates,
+                    txsMarkedAsNotScam,
+                }),
+        )
         .map(formatAmounts(symbol))
         .flatMap(t => {
-            if (getIsPhishingTransaction(t, tokenDefinitions)) {
-                return null;
-            }
-
             const sharedData = {
                 date: new Intl.DateTimeFormat('default', dateFormat).format(
                     (t.blockTime || 0) * 1000,
@@ -297,6 +303,7 @@ export const sanitizeCsvValue = (value: string) => {
 const prepareCsv = (
     data: Data,
     tokenDefinitions: TokenDefinitions,
+    txsMarkedAsNotScam: string[],
     historicFiatRates?: RatesByTimestamps,
 ) => {
     const csvFields: Fields = {
@@ -315,7 +322,7 @@ const prepareCsv = (
         other: 'Other',
     };
 
-    const content = prepareContent(data, tokenDefinitions, historicFiatRates);
+    const content = prepareContent(data, tokenDefinitions, txsMarkedAsNotScam, historicFiatRates);
 
     const lines: string[] = [];
 
@@ -347,6 +354,7 @@ const prepareCsv = (
 const preparePdf = (
     data: Data,
     tokenDefinitions: TokenDefinitions,
+    txsMarkedAsNotScam: string[],
     historicFiatRates?: RatesByTimestamps,
 ): TDocumentDefinitions => {
     const pdfFields = {
@@ -361,7 +369,7 @@ const preparePdf = (
     const fieldKeys = Object.keys(pdfFields);
     const fieldValues = Object.values(pdfFields);
 
-    const content = prepareContent(data, tokenDefinitions, historicFiatRates);
+    const content = prepareContent(data, tokenDefinitions, txsMarkedAsNotScam, historicFiatRates);
 
     const lines: any[] = [];
     content.forEach(item => {
@@ -442,18 +450,24 @@ const preparePdf = (
 export const formatData = async (
     data: Data,
     tokenDefinitions: TokenDefinitions,
+    txsMarkedAsNotScam: string[],
     historicFiatRates?: RatesByTimestamps,
 ) => {
     const { symbol, type, transactions } = data;
 
     switch (type) {
         case 'csv': {
-            const csv = prepareCsv(data, tokenDefinitions, historicFiatRates);
+            const csv = prepareCsv(data, tokenDefinitions, txsMarkedAsNotScam, historicFiatRates);
 
             return new Blob([csv], { type: 'text/csv;charset=utf-8' });
         }
         case 'pdf': {
-            const pdfLayout = preparePdf(data, tokenDefinitions, historicFiatRates);
+            const pdfLayout = preparePdf(
+                data,
+                tokenDefinitions,
+                txsMarkedAsNotScam,
+                historicFiatRates,
+            );
             const pdfMake = await loadPdfMake();
             const pdf = await makePdf(pdfLayout, pdfMake);
 

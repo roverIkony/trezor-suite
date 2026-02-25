@@ -1,8 +1,25 @@
 import { D } from '@mobily/ts-belt';
 
-import { NetworkSymbol, NetworkType, getNetworkType } from '@suite-common/wallet-config';
-import type { WalletAccountTransaction } from '@suite-common/wallet-types';
-import { isNftTokenTransfer } from '@suite-common/wallet-utils';
+import {
+    NetworkSymbol,
+    NetworkType,
+    getNetworkFeatures,
+    getNetworkType,
+} from '@suite-common/wallet-config';
+import type {
+    RatesByTimestamps,
+    Timestamp,
+    TokenAddress,
+    WalletAccountTransaction,
+} from '@suite-common/wallet-types';
+import {
+    asAmountSubunit,
+    getFiatRateKey,
+    isNftTokenTransfer,
+    roundTimestampToNearestPastHour,
+    subunitsToUnits,
+    toFiatCurrency,
+} from '@suite-common/wallet-utils';
 import { InternalTransfer, TokenTransfer } from '@trezor/blockchain-link-types';
 import { BigNumber } from '@trezor/utils';
 
@@ -31,9 +48,16 @@ type PhishingDetectorFnProps = {
 type PhishingDetectorFn = (props: PhishingDetectorFnProps) => boolean;
 
 // dust threshold in USD
-export const DUST_PHISHING_THRESHOLD = '0.001';
+export const DUST_PHISHING_THRESHOLD = '0.005';
 
 export const getIsDustValuePhishing: PhishingDetectorFn = ({ transaction }) => {
+    const hasFiatAmount =
+        !!transaction.amountInFiat &&
+        transaction.tokens.every(token => !!token.amountInFiat) &&
+        transaction.internalTransfers.every(internalTransfer => !!internalTransfer.amountInFiat);
+
+    if (!hasFiatAmount) return false;
+
     const nativeTokenFiatAmount = new BigNumber(transaction.amountInFiat ?? '0');
 
     const tokensFiatAmount = transaction.tokens.reduce(
@@ -50,9 +74,6 @@ export const getIsDustValuePhishing: PhishingDetectorFn = ({ transaction }) => {
     const totalFiatAmount = nativeTokenFiatAmount
         .plus(tokensFiatAmount)
         .plus(internalTransfersFiatAmount);
-
-    // if the total fiat amount is zero, don't consider it as dust
-    if (totalFiatAmount.isEqualTo(0)) return false;
 
     return totalFiatAmount.isLessThanOrEqualTo(DUST_PHISHING_THRESHOLD);
 };
@@ -100,7 +121,6 @@ const detectors = {
 type NetworkPhishingDetectors = Map<NetworkType, PhishingDetectorFn[]>;
 
 const phishingDetectors: NetworkPhishingDetectors = new Map([
-    ['bitcoin', []],
     ['ethereum', [detectors.dustValue, detectors.zeroValue, detectors.fakeToken]],
     ['ripple', [detectors.dustValue]],
     ['cardano', [detectors.dustValue, detectors.fakeToken]],
@@ -109,14 +129,14 @@ const phishingDetectors: NetworkPhishingDetectors = new Map([
     ['tron', [detectors.dustValue, detectors.fakeToken]],
 ]);
 
-// NOTE: This function determins, for which symbols there are filters in the UI to hide / display spam transactions
+// NOTE: This function determines for which symbols there are filters in the UI to hide/display spam transactions
 // when handling fraud for other symbols, make sure this function is updated!
 export const hasNetworkPotentialFraudTransactions = (symbol: NetworkSymbol) =>
     phishingDetectors.has(getNetworkType(symbol));
 
-export const getIsPhishingTransaction = (
+const getIsTxPhishing = (
     transaction: TransactionWithFiatAmount,
-    tokenDefinitions: TokenDefinitions,
+    tokenDefinitions?: TokenDefinitions,
 ) => {
     const networkType = getNetworkType(transaction.symbol);
     const networkDetectors = phishingDetectors.get(networkType);
@@ -124,4 +144,108 @@ export const getIsPhishingTransaction = (
     if (!networkDetectors || networkDetectors.length === 0) return false;
 
     return networkDetectors.some(detector => detector({ transaction, tokenDefinitions }));
+};
+
+interface GetTransactionAmountInFiatProps {
+    transaction: WalletAccountTransaction;
+    amount: string;
+    contractAddress?: TokenAddress;
+    decimals?: number;
+    historicRates?: RatesByTimestamps;
+}
+
+const getTransactionAmountInFiat = ({
+    transaction,
+    amount,
+    contractAddress,
+    decimals,
+    historicRates,
+}: GetTransactionAmountInFiatProps) => {
+    if (amount === '') return '0';
+
+    const fiatRateKey = getFiatRateKey(transaction.symbol, 'usd', contractAddress);
+    const roundedTimestamp = roundTimestampToNearestPastHour(transaction.blockTime as Timestamp);
+
+    const amountInUnits = subunitsToUnits(
+        decimals
+            ? {
+                  value: asAmountSubunit(new BigNumber(amount)),
+                  decimals,
+              }
+            : {
+                  value: asAmountSubunit(new BigNumber(amount)),
+                  symbol: transaction.symbol,
+              },
+    );
+
+    const fiatRate = historicRates?.[fiatRateKey]?.[roundedTimestamp];
+
+    return toFiatCurrency({ amount: amountInUnits, rate: fiatRate })?.toString();
+};
+
+interface GetTransactionWithFiatAmountsProps {
+    transaction: WalletAccountTransaction;
+    historicRates?: RatesByTimestamps;
+}
+
+export const getTransactionWithFiatAmounts = ({
+    transaction,
+    historicRates,
+}: GetTransactionWithFiatAmountsProps): TransactionWithFiatAmount => ({
+    ...transaction,
+    amountInFiat: getTransactionAmountInFiat({
+        transaction,
+        amount: transaction.amount,
+        historicRates,
+    }),
+    tokens: transaction.tokens.map(token => ({
+        ...token,
+        amountInFiat: getTransactionAmountInFiat({
+            transaction,
+            amount: token.amount,
+            contractAddress: token.contract as TokenAddress,
+            decimals: token.decimals,
+            historicRates,
+        }),
+    })),
+    internalTransfers: transaction.internalTransfers.map(internalTransfer => ({
+        ...internalTransfer,
+        amountInFiat: getTransactionAmountInFiat({
+            transaction,
+            amount: internalTransfer.amount,
+            historicRates,
+        }),
+    })),
+});
+
+interface GetIsPhishingTransactionProps {
+    transaction?: WalletAccountTransaction;
+    tokenDefinitions?: TokenDefinitions;
+    historicRates?: RatesByTimestamps;
+    txsMarkedAsNotScam: string[];
+}
+
+// NOTE: this is the single main function that is used
+// across Suite to determine if a transaction is phishing
+export const getIsPhishingTransaction = ({
+    transaction,
+    tokenDefinitions,
+    historicRates,
+    txsMarkedAsNotScam,
+}: GetIsPhishingTransactionProps) => {
+    if (!transaction) return false;
+
+    const { symbol } = transaction;
+    const networkFeatures = getNetworkFeatures(symbol);
+    const hasCoinDefinitionsFeature = networkFeatures.includes('coin-definitions');
+
+    if (!tokenDefinitions && hasCoinDefinitionsFeature) return false;
+    if (txsMarkedAsNotScam.includes(transaction.txid)) return false;
+
+    const transactionWithFiatAmounts = getTransactionWithFiatAmounts({
+        transaction,
+        historicRates,
+    });
+
+    return getIsTxPhishing(transactionWithFiatAmounts, tokenDefinitions);
 };
