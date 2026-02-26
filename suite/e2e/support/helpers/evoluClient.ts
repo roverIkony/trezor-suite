@@ -5,7 +5,6 @@ import {
     createOwnerWebSocketTransport,
     createQueryBuilder,
     getOrThrow,
-    testCreateRun,
 } from '@evolu/common';
 import { createEvolu } from '@evolu/common/local-first';
 import { expect, test } from '@playwright/test';
@@ -14,7 +13,7 @@ import { diff } from 'jest-diff';
 import { isEqual, omit, orderBy } from 'lodash';
 
 import { Schema, createEvoluAppOwnerFromTrezorData } from '@suite-common/suite-sync-evolu';
-import { testCreateEvoluDeps } from '@suite-common/suite-sync-evolu/mocks';
+import { testCreateRunWithEvoluDeps } from '@suite-common/suite-sync-evolu/mocks';
 import { SuiteSyncOwnerSecretHex } from '@suite-common/suite-sync-storage';
 
 import { step } from '../common';
@@ -30,8 +29,6 @@ const EVOLU_LOCAL_SERVER_NOT_RUNNING_ERROR =
     'yarn workspace "@trezor/suite-e2e" docker:suite-sync';
 
 export const createQuery = createQueryBuilder(Schema);
-
-const testCreateEvoluRun = () => testCreateRun(testCreateEvoluDeps());
 
 export class EvoluClient {
     private _evolu?: Evolu<typeof Schema>;
@@ -51,7 +48,7 @@ export class EvoluClient {
         ownerSecret: SuiteSyncOwnerSecretHex;
         relayUrl?: string;
     }) {
-        const run = testCreateEvoluRun();
+        const run = await testCreateRunWithEvoluDeps();
         const owner = createEvoluAppOwnerFromTrezorData({ data: ownerSecret });
         if (!owner.ok) {
             throw new Error(`Failed to parse owner: ${JSON.stringify(owner.error)}`);
@@ -76,11 +73,6 @@ export class EvoluClient {
                 }),
             ),
         );
-
-        // Todo: ...
-        // this._evolu.subscribeError(() => {
-        //     console.error('Evolu Error:', this._evolu?.getError());
-        // });
     }
 
     get evolu() {
