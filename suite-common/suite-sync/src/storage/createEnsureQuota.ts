@@ -1,12 +1,14 @@
 import { Dispatch } from '@reduxjs/toolkit';
 
 import {
-    WriteModeRequiredForAllocation,
     ensureDeviceHasQuotaThunk,
     ensureOwnerHasAllocatedQuotaThunk,
 } from '@suite-common/suite-sync-quota-manager';
 import { SuiteSyncOwner } from '@suite-common/suite-sync-storage';
-import { WriteModeRequiredForAllocationErrType } from '@suite-common/suite-sync-types';
+import {
+    QuotaManagerCommunicationFailedErrType,
+    WriteModeRequiredForAllocationErrType,
+} from '@suite-common/suite-sync-types';
 import { DelegatedIdentityKey } from '@suite-common/suite-types';
 import { isTrezorDeviceWithState, parseDeviceStaticSessionId } from '@suite-common/wallet-utils';
 import { StaticSessionId } from '@trezor/connect';
@@ -15,6 +17,7 @@ import { isNotNull, isNotNullOrUndefined } from '@trezor/utils';
 
 import { GetDeviceForStaticSessionIdDep } from '../getDeviceForStaticSessionId';
 import { GetDeviceHasAllowance } from '../getDeviceHasAllowance';
+import { TREZOR_RELAYS } from '../relay/relayUrl';
 
 export type EnsureQuotaDeps = {
     dispatch: Dispatch;
@@ -32,7 +35,9 @@ export type EnsureQuotaParams = {
 
 export type EnsureQuota = (
     params: EnsureQuotaParams,
-) => Promise<Result<void, WriteModeRequiredForAllocationErrType>>;
+) => Promise<
+    Result<void, WriteModeRequiredForAllocationErrType | QuotaManagerCommunicationFailedErrType>
+>;
 
 export type EnsureQuotaDep = {
     ensureQuota: EnsureQuota;
@@ -50,7 +55,7 @@ export const createEnsureQuota =
         }
 
         // We only want to use QM for our own relay servers. In case custom URL has been set, QM is ignored.
-        const isQuotaManagerEnabled = deps.getRelayUrl() === deps.defaultRelayUrl;
+        const isQuotaManagerEnabled = TREZOR_RELAYS.includes(deps.getRelayUrl());
 
         if (
             deps.hasAllowance({ walletDescriptor, deviceId: device.id }) ||
@@ -77,11 +82,8 @@ export const createEnsureQuota =
             }),
         );
 
-        if (
-            !allocatedQuota.success &&
-            allocatedQuota.error.type === 'WriteModeRequiredForAllocation'
-        ) {
-            return err(WriteModeRequiredForAllocation());
+        if (!allocatedQuota.success) {
+            return err({ type: 'QuotaManagerCommunicationFailed' });
         }
 
         return ok();

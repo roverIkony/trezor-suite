@@ -1,5 +1,6 @@
 import { CreateSuiteStorageDep, SuiteSyncStorage } from '@suite-common/suite-sync-storage';
 import {
+    QuotaManagerCommunicationFailedErrType,
     RefreshSuiteSyncKeysDep,
     SuiteSyncStorageRepositoryDep,
     SuiteSyncUnavailableOnDeviceErrorType,
@@ -37,6 +38,7 @@ export type CreateEnsureStorage = (
         | DeviceErrorType
         | DeviceCancelledErrType
         | WriteModeRequiredForAllocationErrType
+        | QuotaManagerCommunicationFailedErrType
     >
 >;
 
@@ -83,6 +85,8 @@ export const createEnsureStorage =
         if (quotaResult.success) {
             // Only set the relay URL for transport in case that quota manager is enabled or has quota for device.
             await newStorage.updateRelayUrl(deps.getRelayUrl());
+        } else {
+            return err(quotaResult.error);
         }
 
         deps.suiteSyncStorageRepository.set(storageId, newStorage);

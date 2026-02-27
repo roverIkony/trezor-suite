@@ -30,12 +30,13 @@ export const suiteSyncErrorHandler = ({
         case 'DeviceCancelled':
         case 'DeviceError':
         case 'SuiteSyncUpdateError':
+        case 'QuotaManagerCommunicationFailed':
             dispatch(notificationsActions.addToast({ type: 'error', error: type }));
 
             return;
 
         case 'WriteModeRequiredForAllocation':
-            // Do nothing, this is expected control flow error when we want allocate on-demand.
+            // Do nothing, this is expected control flow error when we want to allocate on-demand.
             return;
 
         default:
