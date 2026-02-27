@@ -11,10 +11,12 @@ export type MessageFactoryFn<Group, Event> = UnionToIntersection<
             ? (
                   type: Event['type'],
                   payload: Event['payload'],
-              ) => { event: Group; type: Event['type']; payload: Event['payload'] }
+                  requestId?: number,
+              ) => { event: Group; type: Event['type']; payload: Event['payload']; requestId?: number; }
             : (
                   type: Event['type'],
                   payload?: undefined,
-              ) => { event: Group; type: Event['type']; payload: undefined }
+                  requestId?: number,
+              ) => { event: Group; type: Event['type']; payload: undefined; requestId?: number; }
         : never
 >;

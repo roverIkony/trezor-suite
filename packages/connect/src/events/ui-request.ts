@@ -297,7 +297,10 @@ export type UiEvent =
     | UiRequestAddressValidation
     | UiRequestFirmwareDownloaded;
 
-export type UiEventMessage = UiEvent & { event: typeof UI_EVENT };
+export type UiEventMessage = UiEvent & {
+    event: typeof UI_EVENT;
+    requestId?: number;
+};
 
 export type ProgressEventListenerFn = <R>(
     type: typeof UI_REQUEST.BUNDLE_PROGRESS,
@@ -309,9 +312,11 @@ export type UiEventListenerFn = (
     cb: (event: UiEventMessage) => void,
 ) => void;
 
-export const createUiMessage: MessageFactoryFn<typeof UI_EVENT, UiEvent> = (type, payload) =>
+export const createUiMessage: MessageFactoryFn<typeof UI_EVENT, UiEvent> = (type, payload, requestId) =>
     ({
         event: UI_EVENT,
         type,
         payload,
+        requestId,
     }) as any;
+

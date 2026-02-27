@@ -8,11 +8,16 @@ export const createUiPromiseManager = () => {
 
     const exists = (type: UiPromiseResponse['type']) => _uiPromises.some(p => p.id === type);
 
+    // TODO(karliatto): this should ba a uuid
+    let _nextRequestId = 0;
+
     // Creates an instance of uiPromise.
     const create: UiPromiseCreator = (promiseEvent, device) => {
+        const requestId = _nextRequestId++;
         const uiPromise: UiPromise<typeof promiseEvent> = {
             ...createDeferred(promiseEvent),
             device,
+            requestId,
         };
 
         const existing = _uiPromises.findIndex(p => p.id === promiseEvent);

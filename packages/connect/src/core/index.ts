@@ -465,7 +465,7 @@ const onDeviceWordHandler =
         // create ui promise
         const uiPromise = uiPromises.create(UI_RESPONSE.RECEIVE_WORD, device);
         sendCoreMessage(
-            createUiMessage(UI_REQUEST.REQUEST_WORD, { device: device.toMessageObject(), type }),
+            createUiMessage(UI_REQUEST.REQUEST_WORD, { device: device.toMessageObject(), type }, uiPromise.requestId),
         );
         // wait for word
         try {

@@ -244,7 +244,8 @@ export default class ComposeTransaction extends AbstractMethod<'composeTransacti
                     coinInfo,
                     accountTypes: discovery.types.map(t => t.type),
                     accounts: discovery.accounts,
-                }),
+                },
+            dfd.requestId),
             );
             const uiResp = await dfd.promise;
             const account = discovery.accounts[uiResp.payload];
@@ -373,7 +374,7 @@ export default class ComposeTransaction extends AbstractMethod<'composeTransacti
                     createUiMessage(UI_REQUEST.UPDATE_CUSTOM_FEE, {
                         feeLevels: composer.getFeeLevelList(),
                         coinInfo: this.params.coinInfo,
-                    }),
+                    }, resp.requestId),
                 );
 
                 // wait for user action

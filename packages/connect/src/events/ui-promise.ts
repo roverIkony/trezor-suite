@@ -5,14 +5,15 @@ import type { UiResponseEvent } from './ui-response';
 import type { Device } from '../device/Device';
 
 export type UiPromiseResponse =
-    | UiResponseEvent
-    | { type: typeof DEVICE.DISCONNECT; payload?: undefined };
+    | (UiResponseEvent & { requestId?: number })
+    | { type: typeof DEVICE.DISCONNECT; payload?: undefined; requestId?: number };
 
 export type UiPromise<T extends UiPromiseResponse['type']> = Deferred<
     Extract<UiPromiseResponse, { type: T }>,
     T
 > & {
     device?: Device;
+    requestId: number;
 };
 
 // map all possible UiPromises
