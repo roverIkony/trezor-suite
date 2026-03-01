@@ -30,6 +30,7 @@ const initProxyChannel = () => {
         type: string;
         method: keyof typeof TrezorConnect;
         settings: ConnectDynamicSettings;
+        error?: string;
     }>({
         name: 'trezor-connect-proxy',
         channel: {
@@ -45,6 +46,15 @@ const initProxyChannel = () => {
     channel.init();
     channel.on('message', message => {
         const { id, payload, type } = message;
+
+        // Handle cancel/close before the payload guard — cancel messages
+        // may carry no meaningful payload.
+        if (type === POPUP.CLOSED) {
+            TrezorConnect.cancel(payload?.error);
+
+            return;
+        }
+
         if (!payload) return;
         const { method, settings } = payload;
 

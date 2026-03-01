@@ -89,8 +89,13 @@ export const connectPopupCallThunkInner = createThunk<
             );
 
             if (!isRemembered && source.type !== CALL_SOURCE_WALLETCONNECT) {
+                // Create the deferred BEFORE dispatching requestPermissions.
+                // Otherwise the modal can render and the user can click "confirm"
+                // (dispatching approvePermissions) before the deferred exists,
+                // causing the thunk to hang forever on a second, unresolved deferred.
+                const permissionDeferred = getPermissionDeferred(true);
                 dispatch(connectPopupActions.requestPermissions());
-                await getPermissionDeferred(true).promise;
+                await permissionDeferred.promise;
             }
 
             let device = selectSelectedDevice(getState());
