@@ -1,3 +1,4 @@
+import { OutlineHighlight } from '@suite/settings-components';
 import { NetworkSymbol, StakingNetworkSymbol } from '@suite-common/wallet-config';
 import {
     selectAccountIsStakingActive,
@@ -17,7 +18,6 @@ import {
 import { Card, Table } from '@trezor/components';
 import { BigNumber, arrayPartition } from '@trezor/utils';
 
-import { OutlineHighlight } from 'src/components/OutlineHighlight';
 import { DashboardAnchor } from 'src/constants/suite/anchors';
 import { useSelector } from 'src/hooks/suite';
 import { useAnchor } from 'src/hooks/suite/useAnchor';

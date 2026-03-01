@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { SettingsSection } from '@suite/settings-components';
 import {
     eraseFetchedDataDebug,
     selectOwnersAllowance,
@@ -10,7 +11,6 @@ import {
 import { Button, Column, Input } from '@trezor/components';
 import { spacings } from '@trezor/theme';
 
-import { SettingsSection } from 'src/components/settings/SettingsSection';
 import { ActionColumn, SectionItem, TextColumn } from 'src/components/suite';
 import { useDispatch, useSelector } from 'src/hooks/suite';
 

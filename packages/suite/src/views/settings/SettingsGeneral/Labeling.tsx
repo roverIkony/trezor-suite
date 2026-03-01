@@ -10,6 +10,7 @@ import { HELP_CENTER_LABELING } from '@trezor/urls';
 
 import { SettingsSectionItem } from 'src/components/settings/SettingsSectionItem';
 import { ActionColumn, ActionSelect, TextColumn } from 'src/components/suite';
+import { LearnMoreButton } from 'src/components/suite/LearnMoreButton';
 import { SettingsAnchor } from 'src/constants/suite/anchors';
 import {
     LABELING_LEGACY_OPTION_LABEL,
@@ -155,7 +156,7 @@ export const Labeling = () => {
                         </LoadingContent>
                     }
                     description={<Translation id="TR_LABELING_FEATURE_ALLOWS" />}
-                    buttonLink={HELP_CENTER_LABELING}
+                    learnMoreButton={<LearnMoreButton url={HELP_CENTER_LABELING} />}
                 />
                 <ActionColumn>
                     <ActionSelect

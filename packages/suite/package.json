@@ -78,6 +78,7 @@
         "@suite/metadata": "workspace:*",
         "@suite/platform-encryption-electron": "workspace:*",
         "@suite/platform-encryption-webauthn": "workspace:*",
+        "@suite/settings-components": "workspace:*",
         "@suite/suite-sync": "workspace:*",
         "@suite/trading": "workspace:*",
         "@suite/tx-simulation": "workspace:^",

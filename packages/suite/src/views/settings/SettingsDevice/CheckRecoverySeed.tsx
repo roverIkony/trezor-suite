@@ -4,6 +4,7 @@ import { getCheckBackupUrl } from '@suite-common/suite-utils';
 import { goto } from 'src/actions/suite/routerActions';
 import { SettingsSectionItem } from 'src/components/settings/SettingsSectionItem';
 import { ActionButton, ActionColumn, TextColumn } from 'src/components/suite';
+import { LearnMoreButton } from 'src/components/suite/LearnMoreButton';
 import { SettingsAnchor } from 'src/constants/suite/anchors';
 import { useDevice, useDispatch } from 'src/hooks/suite';
 
@@ -27,7 +28,7 @@ export const CheckRecoverySeed = ({ isDeviceLocked }: CheckRecoverySeedProps) =>
             <TextColumn
                 title={<Translation id="TR_CHECK_RECOVERY_SEED" />}
                 description={<Translation id="TR_CHECK_RECOVERY_SEED_DESCRIPTION" />}
-                buttonLink={learnMoreUrl}
+                learnMoreButton={learnMoreUrl ? <LearnMoreButton url={learnMoreUrl} /> : undefined}
             />
             <ActionColumn>
                 <ActionButton

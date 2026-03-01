@@ -13,6 +13,7 @@ import { typedObjectKeys } from '@trezor/utils';
 import { SUITE } from 'src/actions/suite/constants';
 import { goto } from 'src/actions/suite/routerActions';
 import { ActionColumn, SectionItem, TextColumn } from 'src/components/suite';
+import { LearnMoreButton } from 'src/components/suite/LearnMoreButton';
 import { EXPERIMENTAL_FEATURES } from 'src/constants/suite/experimental';
 import { useDispatch, useSelector } from 'src/hooks/suite';
 import { selectIsDebugModeActive } from 'src/selectors/suite/suiteSelectors';
@@ -62,8 +63,7 @@ const FeatureLine = ({ feature, enabledFeatures }: FeatureLineProps) => {
             <TextColumn
                 title={title ? <Translation {...title} /> : feature}
                 description={description ? <Translation {...description} /> : undefined}
-                buttonLink={url}
-                buttonTitle={<Translation id="TR_LEARN_MORE" />}
+                learnMoreButton={url ? <LearnMoreButton url={url} /> : undefined}
             />
             <ActionColumn>
                 {config.routeName ? (
@@ -170,7 +170,7 @@ export const Experimental = () => {
                             </AnimatePresence>
                         </>
                     }
-                    buttonLink={EXPERIMENTAL_FEATURES_KB_URL}
+                    learnMoreButton={<LearnMoreButton url={EXPERIMENTAL_FEATURES_KB_URL} />}
                 />
                 <ActionColumn>
                     <Switch

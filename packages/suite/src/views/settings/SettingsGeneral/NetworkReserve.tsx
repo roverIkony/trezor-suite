@@ -9,6 +9,7 @@ import { NETWORK_RESERVE_URL } from '@trezor/urls';
 
 import { SettingsSectionItem } from 'src/components/settings/SettingsSectionItem';
 import { ActionColumn, TextColumn } from 'src/components/suite';
+import { LearnMoreButton } from 'src/components/suite/LearnMoreButton';
 import { SettingsAnchor } from 'src/constants/suite/anchors';
 import { useDispatch, useSelector } from 'src/hooks/suite';
 import { useAnalytics } from 'src/support/useAnalytics';
@@ -47,7 +48,7 @@ export const NetworkReserve = () => {
                         }}
                     />
                 }
-                buttonLink={NETWORK_RESERVE_URL}
+                learnMoreButton={<LearnMoreButton url={NETWORK_RESERVE_URL} />}
             />
             <ActionColumn>
                 <Switch isChecked={isNetworkReserveEnabled} onChange={handleSwitchChange} />

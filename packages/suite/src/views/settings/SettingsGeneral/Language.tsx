@@ -11,6 +11,7 @@ import { setLanguage } from 'src/actions/settings/languageActions';
 import { setAutodetect } from 'src/actions/suite/suiteActions';
 import { SettingsSectionItem } from 'src/components/settings/SettingsSectionItem';
 import { ActionColumn, ActionSelect, TextColumn } from 'src/components/suite';
+import { LearnMoreButton } from 'src/components/suite/LearnMoreButton';
 import { SettingsAnchor } from 'src/constants/suite/anchors';
 import { useDispatch, useSelector } from 'src/hooks/suite';
 import { selectLanguage } from 'src/selectors/suite/suiteSelectors';
@@ -101,8 +102,13 @@ export const Language = () => {
             <TextColumn
                 title={<Translation id="TR_LANGUAGE" />}
                 description={isCommunityLanguage && <Translation id="TR_LANGUAGE_DESCRIPTION" />}
-                buttonTitle={<Translation id="TR_LANGUAGE_CREDITS" />}
-                buttonLink={isCommunityLanguage ? CROWDIN_URL : undefined}
+                learnMoreButton={
+                    isCommunityLanguage ? (
+                        <LearnMoreButton url={CROWDIN_URL}>
+                            <Translation id="TR_LANGUAGE_CREDITS" />
+                        </LearnMoreButton>
+                    ) : undefined
+                }
             />
             <ActionColumn>
                 <ActionSelect

@@ -4,6 +4,7 @@ import { HELP_CENTER_RECOVERY_SEED_URL } from '@trezor/urls';
 import { goto } from 'src/actions/suite/routerActions';
 import { SettingsSectionItem } from 'src/components/settings/SettingsSectionItem';
 import { ActionButton, ActionColumn, TextColumn } from 'src/components/suite';
+import { LearnMoreButton } from 'src/components/suite/LearnMoreButton';
 import { SettingsAnchor } from 'src/constants/suite/anchors';
 import { useDevice, useDispatch } from 'src/hooks/suite';
 
@@ -26,7 +27,7 @@ export const BackupRecoverySeed = ({ isDeviceLocked }: BackupRecoverySeedProps) 
             <TextColumn
                 title={<Translation id="TR_BACKUP_RECOVERY_SEED" />}
                 description={<Translation id="TR_BACKUP_SUBHEADING_1" />}
-                buttonLink={HELP_CENTER_RECOVERY_SEED_URL}
+                learnMoreButton={<LearnMoreButton url={HELP_CENTER_RECOVERY_SEED_URL} />}
             />
             <ActionColumn>
                 <ActionButton

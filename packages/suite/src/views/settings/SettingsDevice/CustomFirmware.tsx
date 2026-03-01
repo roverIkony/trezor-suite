@@ -4,6 +4,7 @@ import { getFirmwareDowngradeUrl } from '@suite-common/suite-utils';
 import { goto } from 'src/actions/suite/routerActions';
 import { SettingsSectionItem } from 'src/components/settings/SettingsSectionItem';
 import { ActionButton, ActionColumn, TextColumn } from 'src/components/suite';
+import { LearnMoreButton } from 'src/components/suite/LearnMoreButton';
 import { SettingsAnchor } from 'src/constants/suite/anchors';
 import { useDevice, useDispatch } from 'src/hooks/suite';
 
@@ -21,7 +22,11 @@ export const CustomFirmware = () => {
             <TextColumn
                 title={<Translation id="TR_DEVICE_SETTINGS_CUSTOM_FIRMWARE_TITLE" />}
                 description={<Translation id="TR_DEVICE_SETTINGS_CUSTOM_FIRMWARE_DESCRIPTION" />}
-                buttonLink={firmwareDowngradeUrl}
+                learnMoreButton={
+                    firmwareDowngradeUrl ? (
+                        <LearnMoreButton url={firmwareDowngradeUrl} />
+                    ) : undefined
+                }
             />
             <ActionColumn>
                 <ActionButton

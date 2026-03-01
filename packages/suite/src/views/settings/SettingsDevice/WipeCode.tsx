@@ -8,6 +8,7 @@ import { HELP_CENTER_WIPE_CODE_URL } from '@trezor/urls';
 import { changeWipeCode } from 'src/actions/settings/deviceSettingsActions';
 import { SettingsSectionItem } from 'src/components/settings/SettingsSectionItem';
 import { ActionButton, ActionColumn, TextColumn } from 'src/components/suite';
+import { LearnMoreButton } from 'src/components/suite/LearnMoreButton';
 import { SettingsAnchor } from 'src/constants/suite/anchors';
 import { useDispatch } from 'src/hooks/suite';
 import { useAnalytics } from 'src/support/useAnalytics';
@@ -42,7 +43,7 @@ export const WipeCode = ({ isDeviceLocked }: Props) => {
             <TextColumn
                 title={<Translation id="TR_DEVICE_SETTINGS_WIPE_CODE_TITLE" />}
                 description={<Translation id="TR_DEVICE_SETTINGS_WIPE_CODE_DESC" />}
-                buttonLink={HELP_CENTER_WIPE_CODE_URL}
+                learnMoreButton={<LearnMoreButton url={HELP_CENTER_WIPE_CODE_URL} />}
             />
 
             <ActionColumn>

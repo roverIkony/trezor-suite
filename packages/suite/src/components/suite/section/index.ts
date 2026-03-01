@@ -1,3 +1,2 @@
-export { SectionItem } from './SectionItem';
-export { TextColumn } from './TextColumn';
+export { SectionItem, TextColumn } from '@suite/settings-components';
 export { ActionColumn, ActionSelect, ActionButton } from './sectionStyles';

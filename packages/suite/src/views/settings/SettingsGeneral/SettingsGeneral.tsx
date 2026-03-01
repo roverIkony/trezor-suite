@@ -1,5 +1,6 @@
 import { Translation } from '@suite/intl';
 import { selectIsMetadataEnabled, selectSelectedProviderForLabels } from '@suite/metadata';
+import { SettingsSection } from '@suite/settings-components';
 import { Context } from '@suite-common/message-system';
 import { selectIsMevProtectionSettingsVisible } from '@suite-common/mev';
 import { getNetwork } from '@suite-common/wallet-config';
@@ -10,7 +11,6 @@ import {
 import { isDesktop, isLinux, isWeb } from '@trezor/env-utils';
 
 import { SettingsLayout } from 'src/components/settings/SettingsLayout';
-import { SettingsSection } from 'src/components/settings/SettingsSection';
 import { ContextMessage } from 'src/components/wallet/WalletLayout/AccountBanners/ContextMessage';
 import { useLayoutSize, useSelector } from 'src/hooks/suite';
 import {

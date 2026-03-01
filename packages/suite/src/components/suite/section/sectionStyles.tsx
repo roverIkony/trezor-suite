@@ -2,23 +2,13 @@ import { ReactNode } from 'react';
 
 import styled from 'styled-components';
 
+import { ActionColumn } from '@suite/settings-components';
 import { Button, ButtonProps, Select, SelectProps, Tooltip, variables } from '@trezor/components';
 import { spacings } from '@trezor/theme';
 
+export { ActionColumn };
+
 const { SCREEN_SIZE } = variables;
-
-export const ActionColumn = styled.div`
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex: 1;
-    flex-wrap: wrap;
-
-    @media (max-width: ${SCREEN_SIZE.SM}) {
-        justify-content: flex-start;
-        margin-top: 10px;
-    }
-`;
 
 type WithTooltipProps = { tooltipContent?: ReactNode; isTooltipActive?: boolean };
 

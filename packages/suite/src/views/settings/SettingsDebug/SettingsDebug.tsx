@@ -1,12 +1,14 @@
 import { Translation } from '@suite/intl';
+import { SettingsSection } from '@suite/settings-components';
+import { SuiteSyncSettings } from '@suite/suite-sync';
 import { Context } from '@suite-common/message-system';
 import { isDesktop } from '@trezor/env-utils';
 
 import { SettingsLayout } from 'src/components/settings/SettingsLayout';
-import { SettingsSection } from 'src/components/settings/SettingsSection';
 import { ContextMessage } from 'src/components/wallet/WalletLayout/AccountBanners/ContextMessage';
 import { useSelector } from 'src/hooks/suite';
-import { selectSuiteFlags } from 'src/selectors/suite/suiteSelectors';
+import { selectHasExperimentalFeature, selectSuiteFlags } from 'src/selectors/suite/suiteSelectors';
+import { useSuiteServices } from 'src/support/SuiteServicesProvider';
 
 import { AnalyticsLogging } from './AnalyticsLogging';
 import { Backends } from './Backends';
@@ -27,7 +29,6 @@ import { PreField } from './PreField';
 import { QuotaManagerSettings } from './QuotaManagerSettings';
 import { ResetThpCredentials } from './ResetThpCredentials';
 import { ShowBluetoothDebugInfo } from './ShowBluetoothDebugInfo';
-import { SuiteSyncSettings } from './SuiteSyncSettings';
 import { ThrowTestingError } from './ThrowTestingError';
 import { Tor } from './Tor';
 import { TradeApi } from './TradeApi';
@@ -40,6 +41,8 @@ import { WipeData } from './WipeData';
 
 export const SettingsDebug = () => {
     const flags = useSelector(selectSuiteFlags);
+    const isSuiteSyncFeatureEnabled = useSelector(selectHasExperimentalFeature('suite-sync'));
+    const { suiteSync } = useSuiteServices();
 
     return (
         <SettingsLayout>
@@ -113,7 +116,10 @@ export const SettingsDebug = () => {
             <SettingsSection title="Firmware channel">
                 <FirmwareUpdateEnvironmentSelect />
             </SettingsSection>
-            <SuiteSyncSettings />
+            <SuiteSyncSettings
+                isSuiteSyncFeatureEnabled={isSuiteSyncFeatureEnabled}
+                suiteSync={suiteSync}
+            />
             <QuotaManagerSettings />
             <PlatformEncrypton />
         </SettingsLayout>
