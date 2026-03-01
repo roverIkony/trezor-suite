@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { Translation } from '@suite/intl';
+
 import { SettingsSectionItem } from 'src/components/settings/SettingsSectionItem';
 import { ActionButton, ActionColumn, TextColumn } from 'src/components/suite';
 import { SettingsAnchor } from 'src/constants/suite/anchors';
@@ -18,8 +20,8 @@ export const LabelingServers = () => {
             {showChangeServerModal && <ChangeServerModal onCancel={toggleChangeServerModal} />}
             <SettingsSectionItem anchorId={SettingsAnchor.LabelingServers}>
                 <TextColumn
-                    title="Synced through Trezor servers (default)"
-                    description="Your labels are synced through Trezor servers. You can connect to your own server for more privacy and control"
+                    title={<Translation id="TR_LABELING_SYNCED_THROUGH_TREZOR_SERVERS" />}
+                    description={<Translation id="TR_LABELING_SERVERS_DESCRIPTION" />}
                 />
                 <ActionColumn>
                     <ActionButton
@@ -27,7 +29,7 @@ export const LabelingServers = () => {
                         onClick={toggleChangeServerModal}
                         data-testid="@settings/labeling-servers-change"
                     >
-                        Change
+                        <Translation id="TR_LABELING_SERVERS_CHANGE" />
                     </ActionButton>
                 </ActionColumn>
             </SettingsSectionItem>
