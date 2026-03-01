@@ -9,6 +9,11 @@ type SettingsSectionItemProps = {
     children: ReactNode;
 };
 
+/**
+ * Should be moved to @suite/settings-components as soon as possible.
+ * Cant be moved now due to useAnchor hook.
+ * @deprecated
+ */
 export const SettingsSectionItem = ({ anchorId, children }: SettingsSectionItemProps) => {
     const { anchorRef, shouldHighlight } = useAnchor(anchorId);
 
