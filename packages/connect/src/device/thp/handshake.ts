@@ -1,7 +1,7 @@
 import { randomBytes } from 'crypto';
 
 import { ERRORS } from '@trezor/connect-common/src/constants';
-import { encodeMessage } from '@trezor/protobuf';
+import { protobufManager } from '@trezor/protobuf';
 import { ThpPairingMethod, thp as protocolThp } from '@trezor/protocol';
 
 import { thpCall } from './thpCall';
@@ -97,7 +97,7 @@ export const thpHandshake = async (device: Device, unlockPin = false) => {
         hostEphemeralKeys,
         knownCredentials,
         tryToUnlock,
-        protobufEncoder: (name, data) => encodeMessage(device.transport.getMessages(), name, data),
+        protobufEncoder: (name, data) => protobufManager.encode(name, data),
     });
 
     // update thpState

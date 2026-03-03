@@ -1,4 +1,8 @@
 @blockaid/client
+@bufbuild/buf
+@bufbuild/protobuf
+@bufbuild/protoc-gen-es
+@bufbuild/protoplugin
 @codemirror/state
 @hbsnow/rehype-sectionize
 @headlessui/react
@@ -56,7 +60,6 @@ karma-jasmine-async
 karma-sourcemap-loader
 karma-webpack
 lodash
-long
 match-sorter
 next
 next-seo

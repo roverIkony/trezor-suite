@@ -1,5 +1,5 @@
-import { DataManager } from '../../data/DataManager';
 import { parseConnectSettings } from '../../data/connectSettings';
+import { loadProtobufModules } from '../../data/protobufLoader';
 import { DeviceList } from '../DeviceList';
 
 const { createTestTransport, createTestTransportClass } = global.JestMocks;
@@ -21,14 +21,7 @@ const waitForNthEventOfType = (
 
 describe('DeviceList', () => {
     beforeAll(async () => {
-        // todo: I don't get it. If we pass empty messages: {} (see getDeviceListParams), tests behave differently.
-        await DataManager.load(
-            {
-                ...parseConnectSettings({}),
-            },
-            true,
-            true,
-        );
+        await loadProtobufModules();
     });
 
     let list: DeviceList;
@@ -38,7 +31,7 @@ describe('DeviceList', () => {
         list = new DeviceList({
             ...parseConnectSettings({}),
             priority: 0,
-            messages: DataManager.getProtobufMessages(),
+            messages: {},
         });
         eventsSpy = jest.fn();
         list.on('transport-start', ({ apiType }) => eventsSpy('transport-start', apiType));

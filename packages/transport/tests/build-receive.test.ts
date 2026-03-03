@@ -1,8 +1,13 @@
-import { parseConfigure } from '@trezor/protobuf';
+import { protobufManager } from '@trezor/protobuf';
+import * as stellarProto from '@trezor/protobuf/src/definitions/messages-stellar_pb';
+import * as messagesProto from '@trezor/protobuf/src/definitions/messages_pb';
+import { parseConfigure } from '@trezor/protobuf/tests/protobufjs/utils';
 import { bridge as bridgeProtocol, v1 as protocolV1, v2 as protocolV2 } from '@trezor/protocol';
 
 import { receive, receiveAndParse } from '../src/utils/receive';
 import { buildMessage, createChunks } from '../src/utils/send';
+
+protobufManager.load([messagesProto, stellarProto]);
 
 const messages = {
     StellarPaymentOp: {

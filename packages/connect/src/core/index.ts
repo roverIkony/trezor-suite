@@ -11,6 +11,7 @@ import { onCallFirmwareUpdate } from './onCallFirmwareUpdate';
 import { dispose as disposeBackend } from '../backend/BlockchainLink';
 import { DataManager } from '../data/DataManager';
 import { parseLocalFirmwares } from '../data/connectSettings';
+import { loadProtobufModules } from '../data/protobufLoader';
 import type { Device, DeviceEvents } from '../device/Device';
 import { DeviceList, IDeviceList, assertDeviceListConnected } from '../device/DeviceList';
 import * as workflows from '../device/workflow';
@@ -877,14 +878,14 @@ export class Core extends EventEmitter {
             if (localFirmwares) {
                 DataManager.setLocalFirmwares(localFirmwares);
             }
+            await loadProtobufModules();
             const { debug, priority, manifest } = DataManager.getSettings();
-            const messages = DataManager.getProtobufMessages();
 
             enableLog(debug);
 
             this._deviceList = new DeviceList({
                 debug,
-                messages,
+                messages: {},
                 priority,
                 manifest,
             });

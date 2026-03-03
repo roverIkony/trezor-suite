@@ -1,4 +1,6 @@
-import { parseConfigure } from '@trezor/protobuf';
+import { protobufManager } from '@trezor/protobuf';
+import * as thpProto from '@trezor/protobuf/src/definitions/messages-thp_pb';
+import { parseConfigure } from '@trezor/protobuf/tests/protobufjs/utils';
 import { thp as protocolThp, v2 } from '@trezor/protocol';
 
 import { parseThpMessage, receiveThpMessage, sendThpMessage } from '../src/thp';
@@ -7,6 +9,8 @@ import {
     THP_ACK_DEADLINE,
     THP_ACK_TIMEOUT,
 } from '../src/thp/receiveExpectedMessage';
+
+protobufManager.load([thpProto]);
 
 describe('thp', () => {
     const HANDSHAKE_COMP_RES = Buffer.from(

@@ -65,8 +65,6 @@ export const tryLocalAssetRequire = (url: string): unknown => {
             return require('@trezor/connect-data/files/coins.json');
         case './data/coins-eth.json':
             return require('@trezor/connect-data/files/coins-eth.json');
-        case './data/messages/messages.json':
-            return require('@trezor/protobuf/messages.json');
     }
 
     return null;

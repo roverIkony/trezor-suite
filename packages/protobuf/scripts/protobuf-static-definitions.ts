@@ -1,3 +1,4 @@
+import * as P from '@bufbuild/protoc-gen-es';
 import { execSync } from 'child_process';
 
 require('@bufbuild/protoc-gen-es'); // unused-dependencies, in fact used in buf.gen.yaml
@@ -23,6 +24,9 @@ const foo = () => {
     execSync('yarn build:buf');
     execSync(CLEANUP);
     // execSync(CMD);
+    if (P) {
+        //
+    }
 };
 
 foo();

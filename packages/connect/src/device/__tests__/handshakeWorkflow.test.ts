@@ -1,5 +1,4 @@
-import { DataManager } from '../../data/DataManager';
-import { parseConnectSettings } from '../../data/connectSettings';
+import { loadProtobufModules } from '../../data/protobufLoader';
 import { Device } from '../Device';
 import { handshakeCancel } from '../workflow/handshake';
 
@@ -21,7 +20,6 @@ const getAcquiredDevice = async (apiMethods: any = {}) => {
         },
         ...apiMethods,
     });
-    transport.updateMessages(DataManager.getProtobufMessages());
 
     await transport.init();
     await transport.enumerate();
@@ -43,14 +41,7 @@ const fastForward = (time: number) => jest.advanceTimersByTimeAsync(time);
 
 describe('workflow/handshake', () => {
     beforeAll(async () => {
-        // todo: I don't get it. If we pass empty messages: {} (see getDeviceListParams), tests behave differently.
-        await DataManager.load(
-            {
-                ...parseConnectSettings({}),
-            },
-            true,
-            true,
-        );
+        await loadProtobufModules();
     });
 
     afterEach(() => {
