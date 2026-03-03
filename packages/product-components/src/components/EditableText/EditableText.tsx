@@ -34,7 +34,7 @@ type AllowedFrameProps = Pick<FrameProps, (typeof allowedEditableTextFrameProps)
 export type EditableTextProps = AllowedFrameProps & {
     children?: ReactNode;
     onSubmit?: (value: string) => Promise<boolean>;
-    onEdit?: () => Promise<any>;
+    onEdit?: () => Promise<boolean>;
     onCancel?: () => void;
     isLoading?: boolean;
     isDisabled?: boolean;
@@ -263,10 +263,12 @@ export const EditableText = ({
     }, [onCancel, isDirty]);
 
     const handleEdit = useCallback(async () => {
-        await onEdit?.();
+        const result = await onEdit?.();
 
-        setIsEditable(true);
-        focus();
+        if (result) {
+            setIsEditable(true);
+            focus();
+        }
     }, [onEdit]);
 
     const handleDelete = useCallback(async () => {
