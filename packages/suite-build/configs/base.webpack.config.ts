@@ -31,7 +31,8 @@ const sentryRelease = `${suiteVersion}.${project}${
 
 const config: webpack.Configuration = {
     mode: 'production',
-    devtool: 'source-map',
+    // devtool: 'source-map',
+    devtool: false,
     output: {
         publicPath: `${assetPrefix}/`,
         filename: 'js/[name].[contenthash:8].js',
@@ -81,6 +82,11 @@ const config: webpack.Configuration = {
                     name: 'components',
                     test: /[\\/]packages[\\/]components[\\/]/,
                 },
+                // protobuf: {
+                //     chunks: 'all',
+                //     name: 'protobuf',
+                //     test: /[\\/]packages[\\/]protobuf[\\/]/,
+                // },
             },
         },
         minimizer: [

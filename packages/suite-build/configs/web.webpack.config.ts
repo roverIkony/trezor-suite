@@ -90,6 +90,27 @@ const config: webpack.Configuration = {
                     filename: path.join(baseDir, 'build', route.pattern, 'index.html'),
                 }),
         ),
+        // new webpack.SourceMapDevToolPlugin({
+        //     filename: '[file].map[query]',
+        //     exclude: ['vendors.*.js'],
+        //     // exclude: asset => {
+        //     //     console.warn('-->exclude?', asset);
+
+        //     //     return false;
+        //     // },
+
+        //     // moduleFilenameTemplate: info => {
+        //     //     // console.warn('moduleFilenameTemplate?', info.resourcePath);
+        //     //     // info.resource = original module path
+        //     //     if (info.resource.includes('protobuf')) {
+        //     //         console.warn('-->moduleFilenameTemplate protobuf', info.resourcePath);
+
+        //     //         return ''; // exclude this module from sourcemap
+        //     //     }
+
+        //     //     return `webpack:///${info.resourcePath}`;
+        //     // },
+        // }),
         ...(!isDev ? [new CssMinimizerPlugin()] : []),
     ],
 };

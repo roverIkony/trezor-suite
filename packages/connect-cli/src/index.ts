@@ -115,6 +115,8 @@ const runTestCase = async (device: Device) => {
 };
 
 const run = async () => {
+    console.warn('Usage1', process.memoryUsage());
+
     if (args.help || args.h) {
         console.log(HELP);
 
@@ -256,6 +258,8 @@ const run = async () => {
             pairingMethods,
         },
     });
+
+    console.warn('Usage2', process.memoryUsage());
 };
 
 run();
