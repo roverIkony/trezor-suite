@@ -38,11 +38,20 @@ git reset "origin/$REPO_BRANCH" --hard
 cd ..
 
 cd "$SCRIPTS_PATH"
+rm -rf ./build && mkdir -p ./build
+cp  "$REPO_PATH"/common/protob/*.proto ./build
+buf generate
+cd ..
+yarn workspace @trezor/protobuf g:prettier --write {messages.json,src/messages.ts,src/definitions}
+yarn workspace @trezor/protobuf g:eslint --fix src/definitions
+cd ../..
+yarn format
+# yarn nx format:write ./src/definitions
 
-yarn tsx ./protobuf-definitions.ts "$REPO_PATH/common/protob" --skip=webauthn,thp,benchmark,nostr,nem
-yarn tsx ./protobuf-types.ts
+# yarn tsx ./protobuf-definitions.ts "$REPO_PATH/common/protob" --skip=webauthn,thp,benchmark,nostr,nem
+# yarn tsx ./protobuf-types.ts
 
-yarn workspace @trezor/protobuf g:prettier --write {messages.json,src/messages.ts} 
-yarn workspace @trezor/protobuf g:eslint --fix ./src/messages.ts
+# yarn workspace @trezor/protobuf g:prettier --write {messages.json,src/messages.ts} 
+# yarn workspace @trezor/protobuf g:eslint --fix ./src/messages.ts
 
-yarn tsx ./protobuf-thp-definitions.ts "$REPO_PATH/common/protob"
+# yarn tsx ./protobuf-thp-definitions.ts "$REPO_PATH/common/protob"

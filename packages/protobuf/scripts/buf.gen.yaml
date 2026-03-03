@@ -1,0 +1,19 @@
+version: v2
+# inputs:
+#     - directory: .
+#       path:
+#           - ./build/
+#       exclude_path:
+#           - ./build/messages-webauthn.proto
+plugins:
+    - local: protoc-gen-es
+      out: ../src/definitions
+      opt:
+          - target=js
+          - json_types=true
+
+    # - local: ./protoc-gen-trezor.ts
+    #   out: ./src/definitions
+    #   opt:
+    #       - target=ts
+    #       - json_types=true

@@ -21,8 +21,7 @@
                 "types": "./lib/index.d.ts"
             },
             "./lib/*": "./lib/*.js",
-            "./libESM/*.js": "./libESM/*.js",
-            "./messages.json": "./messages.json"
+            "./libESM/*.js": "./libESM/*.js"
         }
     },
     "npmPublishAccess": "public",
@@ -32,13 +31,14 @@
         "CHANGELOG.md",
         "scripts/protobuf-build.sh",
         "scripts/protobuf-patches",
-        "scripts/protobuf-types.js",
-        "messages.json"
+        "scripts/protobuf-types.js"
     ],
     "scripts": {
         "test:unit": "yarn g:jest",
         "depcheck": "yarn g:depcheck",
         "type-check": "yarn g:tsc --build",
+        "build:buf": "buf generate",
+        "build:buf2": "yarn tsx ./scripts/protobuf-static-definitions.ts",
         "build:lib": "yarn build:lib:cjs && yarn build:lib:esm",
         "build:lib:cjs": "yarn g:rimraf ./lib && yarn g:tsc --build tsconfig.lib.json && ../../scripts/publish/replace-imports.sh ./lib cjs",
         "build:lib:esm": "yarn g:rimraf ./libESM && yarn g:tsc --build tsconfig.libESM.json && ../../scripts/publish/replace-imports.sh ./libESM esm",
@@ -47,11 +47,15 @@
         "prepublishOnly": "yarn tsx ../../scripts/publish/prepublishNPM.js"
     },
     "dependencies": {
+        "@bufbuild/protobuf": "^2.11.0",
         "@trezor/schema-utils": "workspace:*",
         "long": "5.2.5",
         "protobufjs": "7.4.0"
     },
     "devDependencies": {
+        "@bufbuild/buf": "^1.62.1",
+        "@bufbuild/protoc-gen-es": "2.11.0",
+        "@bufbuild/protoplugin": "2.11.0",
         "protobufjs-cli": "^1.1.3",
         "tsx": "^4.21.0"
     },
