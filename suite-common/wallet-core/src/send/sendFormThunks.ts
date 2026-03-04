@@ -563,10 +563,12 @@ export const signTransactionThunk = createThunk<
                     signEthereumSendFormTransactionThunk(thunkArgumentsWithPaymentRequests),
                 );
             } else if (networkType === 'solana') {
-                response = await dispatch(signSolanaSendFormTransactionThunk(thunkArguments));
+                response = await dispatch(
+                    signSolanaSendFormTransactionThunk(thunkArgumentsWithPaymentRequests),
+                );
             } else if (['ripple', 'stellar'].includes(networkType)) {
                 response = await dispatch(
-                    signRippleStellarSendFormTransactionThunk(thunkArguments),
+                    signRippleStellarSendFormTransactionThunk(thunkArgumentsWithPaymentRequests),
                 );
             }
         }
