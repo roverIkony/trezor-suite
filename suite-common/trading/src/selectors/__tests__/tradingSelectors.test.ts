@@ -55,6 +55,7 @@ import {
     selectTradingExchangeQuotesRequest,
     selectTradingExchangeSelectedQuote,
     selectTradingExchangeSellCryptoIds,
+    selectTradingIsSlip24Allowed,
     selectTradingLastErrorMessageByTradeType,
     selectTradingModalAccountKey,
     selectTradingNativeCoinSymbolByCryptoId,
@@ -1533,6 +1534,39 @@ describe('tradingSelectors', () => {
             const result = selectTradingProviderMetadata(state);
 
             expect(result).toBeUndefined();
+        });
+    });
+
+    describe(selectTradingIsSlip24Allowed.name, () => {
+        beforeEach(() => {
+            state.device.selectedDevice = {
+                ...state.device.selectedDevice,
+                unavailableCapabilities: undefined,
+            };
+        });
+
+        it('should return false when account is undefined', () => {
+            expect(selectTradingIsSlip24Allowed(state, undefined, true)).toBe(false);
+        });
+
+        it('should return false when isSlip24Active is false', () => {
+            expect(selectTradingIsSlip24Allowed(state, accountBtc as any, false)).toBe(false);
+        });
+
+        it('should return false when firmware has slip24 in unavailableCapabilities', () => {
+            state.device.selectedDevice = {
+                ...state.device.selectedDevice,
+                unavailableCapabilities: { slip24: true },
+            };
+            expect(selectTradingIsSlip24Allowed(state, accountBtc as any, true)).toBe(false);
+        });
+
+        it('should return true when account is set, isSlip24Active is true, and firmware supports slip24', () => {
+            expect(selectTradingIsSlip24Allowed(state, accountBtc as any, true)).toBe(true);
+        });
+
+        it('should return true for any network when firmware supports slip24 (e.g. ethereum account)', () => {
+            expect(selectTradingIsSlip24Allowed(state, accountEth as any, true)).toBe(true);
         });
     });
 });
