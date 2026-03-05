@@ -1,0 +1,12 @@
+version: v2
+plugins:
+    - local: protoc-gen-es
+      out: ../definitions
+      opt:
+          - target=js
+          - json_types=true
+
+    - local: ./protoc-gen-plugin.ts
+      out: ../definitions
+      opt:
+          - target=ts

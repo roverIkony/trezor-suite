@@ -22,6 +22,7 @@
             },
             "./lib/*": "./lib/*.js",
             "./libESM/*.js": "./libESM/*.js",
+            "./definitions": "./definitions/*.js",
             "./messages.json": "./messages.json"
         }
     },
@@ -29,6 +30,7 @@
     "files": [
         "lib/",
         "libESM/",
+        "definitions/",
         "CHANGELOG.md",
         "scripts/protobuf-build.sh",
         "scripts/protobuf-patches",
@@ -47,11 +49,16 @@
         "prepublishOnly": "yarn tsx ../../scripts/publish/prepublishNPM.js"
     },
     "dependencies": {
+        "@bufbuild/protobuf": "^2.11.0",
         "@trezor/schema-utils": "workspace:*",
         "long": "5.2.5",
         "protobufjs": "7.4.0"
     },
     "devDependencies": {
+        "@bufbuild/buf": "^1.62.1",
+        "@bufbuild/protoc-gen-es": "2.11.0",
+        "@bufbuild/protoplugin": "2.11.0",
+        "@trezor/eslint": "workspace:*",
         "protobufjs-cli": "^1.1.3",
         "tsx": "^4.21.0"
     },

@@ -39,10 +39,30 @@ cd ..
 
 cd "$SCRIPTS_PATH"
 
-yarn tsx ./protobuf-definitions.ts "$REPO_PATH/common/protob" --skip=webauthn,thp,benchmark,nostr,nem
+# copy proto files to monorepo context
+rm -rf ./build
+mkdir -p ./build
+cp  "$REPO_PATH"/common/protob/*.proto ./build
+
+# remove unused files
+rm -f ./build/messages-{webauthn,benchmark,nem,nostr}.proto
+
+# build `protobufjs` definitions and types
+yarn tsx ./protobuf-definitions.ts ./build --skip=thp
 yarn tsx ./protobuf-types.ts
 
-yarn workspace @trezor/protobuf g:prettier --write {messages.json,src/messages.ts} 
+yarn workspace @trezor/protobuf g:prettier --write {messages.json,src/messages.ts}
 yarn workspace @trezor/protobuf g:eslint --fix ./src/messages.ts
 
-yarn tsx ./protobuf-thp-definitions.ts "$REPO_PATH/common/protob"
+yarn tsx ./protobuf-thp-definitions.ts ./build
+
+# build `@bufbuild`` definitions
+buf generate
+cd ..
+# clear generated comments and empty lines
+sed -Ei ':a;/\/\*/{N;/\*\//!ba;s:/\*.*\*/::g};/^[[:space:]]*$/d' definitions/*.js
+
+yarn workspace @trezor/protobuf g:prettier --write definitions
+yarn workspace @trezor/protobuf g:eslint --fix definitions
+cd ../..
+yarn format
