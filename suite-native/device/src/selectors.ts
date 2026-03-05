@@ -3,11 +3,11 @@ import { A, pipe } from '@mobily/ts-belt';
 import {
     DeviceRootState,
     PORTFOLIO_TRACKER_DEVICE_ID,
+    selectDeviceAuthenticityByDeviceId,
     selectDeviceFirmwareVersionArray,
     selectDeviceInstances,
     selectDeviceModel,
     selectDevices,
-    selectFirmwareRevisionCheckError,
     selectHasDeviceFirmwareInstalled,
     selectIsConnectedDeviceUninitialized,
     selectIsDeviceConnected,
@@ -18,9 +18,9 @@ import {
     selectIsFirmwareAuthenticityCheckDismissed,
     selectIsUnacquiredDevice,
     selectSelectedDevice,
-    selectSelectedDeviceAuthenticity,
 } from '@suite-common/device';
 import {
+    hasDeviceFirmwareRevisionCheckError,
     isHardRevisionCheckError,
     isSkippedRevisionCheckError,
     revisionCheckErrorScenarios,
@@ -62,6 +62,7 @@ import {
 } from '@suite-native/settings';
 import { doesCoinSupportStaking } from '@suite-native/staking';
 import type { BaseCurrencyCode } from '@trezor/blockchain-link-types';
+import { Device, FirmwareRevisionCheckError } from '@trezor/connect';
 import { BigNumber, isNotNullOrUndefined } from '@trezor/utils';
 
 import { getIsDeviceSetupSupported, isFirmwareVersionSupported } from './utils';
@@ -193,8 +194,11 @@ type FwAuthenticityCheckState = NativeDeviceRootState &
 /**
  * Get firmware revision check error, or null if check was successful / skipped, if the check is enabled in settings and through message system.
  */
-export const selectFirmwareRevisionCheckErrorIfEnabled = (state: FwAuthenticityCheckState) => {
-    const revisionCheckError = selectFirmwareRevisionCheckError(state);
+export const selectFirmwareRevisionCheckErrorIfEnabled = (
+    state: FwAuthenticityCheckState,
+    device: Device,
+) => {
+    const revisionCheckError = hasDeviceFirmwareRevisionCheckError(device);
     const { isFirmwareRevisionCheckEnabled } = state.appSettings;
     const isMessageSystemFeatureEnabled = selectIsFeatureEnabled(
         state,
@@ -205,15 +209,26 @@ export const selectFirmwareRevisionCheckErrorIfEnabled = (state: FwAuthenticityC
 
     return isCheckEnabled ? revisionCheckError : null;
 };
+export const selectSelectedDeviceFirmwareRevisionCheckErrorIfEnabled = (
+    state: FwAuthenticityCheckState,
+) => {
+    const device = selectSelectedDevice(state);
+    if (!device) return null;
 
-export const selectIsSkippedRevisionCheckError = (state: FwAuthenticityCheckState): boolean => {
-    const revisionCheckError = selectFirmwareRevisionCheckErrorIfEnabled(state);
+    return selectFirmwareRevisionCheckErrorIfEnabled(state, device);
+};
+
+/**
+ * Wrapper for isSkippedRevisionCheckError to implement special handling for offline error,
+ * which is handled as softWarning (top-screen banner), but the banner is rendered separately
+ * in useIsOfflineBannerVisible, so consider it skipped when rendering the banner centrally.
+ */
+export const isSkippedRevisionCheckErrorOnMobile = (
+    revisionCheckError: FirmwareRevisionCheckError | null,
+): boolean => {
     if (revisionCheckError === null) return false;
     if (isSkippedRevisionCheckError(revisionCheckError)) return true;
 
-    // Special handling for offline error, which is handled as softWarning (top-screen banner),
-    // but the banner is rendered separately in useIsOfflineBannerVisible.
-    // So consider it skipped when rendering the banner centrally.
     return (
         revisionCheckError === 'cannot-perform-check-offline' &&
         // if TS throws error, it means that the aforementioned logic is no longer valid, and it should be reworked
@@ -229,6 +244,15 @@ export const selectHasFirmwareAuthenticityCheckHardFailed = createMemoizedSelect
     revisionError => isHardRevisionCheckError(revisionError), // FW hash check to be implemented
 );
 
+export const selectHasFirmwareAuthenticityCheckHardFailedForSelectedDevice = (
+    state: FwAuthenticityCheckState,
+) => {
+    const device = selectSelectedDevice(state);
+    if (!device) return false;
+
+    return selectHasFirmwareAuthenticityCheckHardFailed(state, device);
+};
+
 export const selectIsEntropyCheckEnabledAndFailed = createMemoizedSelector(
     [
         (state: FwAuthenticityCheckState) =>
@@ -239,8 +263,8 @@ export const selectIsEntropyCheckEnabledAndFailed = createMemoizedSelector(
 );
 
 export const selectIsDeviceAuthenticityCheckFailed = createMemoizedSelector(
-    [selectSelectedDeviceAuthenticity],
-    selectedDeviceAuthenticity => selectedDeviceAuthenticity?.valid === false,
+    [selectDeviceAuthenticityByDeviceId],
+    authenticityCheckResult => authenticityCheckResult?.valid === false,
 );
 
 export const selectIsDeviceSetupSupported = createMemoizedSelector(
@@ -257,10 +281,14 @@ export const selectShouldFactoryResetBeVisible = createMemoizedSelector(
 export const selectCompromisedDeviceFailedCheck = createMemoizedSelector(
     [
         selectIsDeviceAuthenticityCheckEnabled,
-        selectIsDeviceAuthenticityCheckFailed,
-        selectIsEntropyCheckEnabledAndFailed,
-        selectIsFirmwareAuthenticityCheckDismissed,
-        selectHasFirmwareAuthenticityCheckHardFailed,
+        (state: NativeDeviceRootState, device: Device) =>
+            selectIsDeviceAuthenticityCheckFailed(state, device?.id),
+        (state: NativeDeviceRootState, device: Device) =>
+            selectIsEntropyCheckEnabledAndFailed(state, device?.id),
+        (state: NativeDeviceRootState, device: Device) =>
+            selectIsFirmwareAuthenticityCheckDismissed(state, device?.id),
+        (state: NativeDeviceRootState, device: Device) =>
+            selectHasFirmwareAuthenticityCheckHardFailed(state, device),
     ],
     (
         isDeviceAuthenticityCheckEnabled,
@@ -288,6 +316,13 @@ export const selectCompromisedDeviceFailedCheck = createMemoizedSelector(
         return null;
     },
 );
+
+export const selectSelectedDeviceCompromisedDeviceFailedCheck = (state: NativeDeviceRootState) => {
+    const device = selectSelectedDevice(state);
+    if (!device) return null;
+
+    return selectCompromisedDeviceFailedCheck(state, device);
+};
 
 export const selectIsDeviceCompromised = createMemoizedSelector(
     [selectCompromisedDeviceFailedCheck],

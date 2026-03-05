@@ -16,8 +16,8 @@ import { selectIsOnboardingFinished } from '@suite-native/settings';
 
 import { DeviceDangerBannerCause, deviceDangerBannerAtom } from '../deviceAtoms';
 import {
-    selectFirmwareRevisionCheckErrorIfEnabled,
-    selectIsSkippedRevisionCheckError,
+    isSkippedRevisionCheckErrorOnMobile,
+    selectSelectedDeviceFirmwareRevisionCheckErrorIfEnabled,
 } from '../selectors';
 
 export const useRenderDeviceDangerBanner = () => {
@@ -25,8 +25,8 @@ export const useRenderDeviceDangerBanner = () => {
     const navigation = useNavigation();
     const lastRoute = useLastRouteName();
     const isOnboardingFinished = useSelector(selectIsOnboardingFinished);
-    const revisionCheckError = useSelector(selectFirmwareRevisionCheckErrorIfEnabled);
-    const isSkippedRevisionCheckError = useSelector(selectIsSkippedRevisionCheckError);
+    const revisionCheckError = useSelector(selectSelectedDeviceFirmwareRevisionCheckErrorIfEnabled);
+    const isSkippedRevisionCheckError = isSkippedRevisionCheckErrorOnMobile(revisionCheckError);
     const isDeviceBackupUnfinished = useSelector(selectIsDeviceBackupUnfinished);
     const isDeviceBackupRequired = useSelector(selectIsDeviceBackupRequired);
 
