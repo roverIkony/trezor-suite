@@ -38,6 +38,7 @@ import { SolanaSignTransaction as SolanaSignTransactionSchema } from '../../../t
 import { validatePath } from '../../../utils/pathUtils';
 import { getFirmwareRange } from '../../common/paramsValidator';
 import { transformAdditionalInfo } from '../additionalInfo';
+import { decodeDebugSolanaTx } from '../solanaDebugUtils';
 import { getSolanaTokenDefinition } from '../solanaDefinitions';
 import { SOLANA_BASE_FEE, createTransactionShimFromHex } from '../solanaUtils';
 
@@ -60,6 +61,14 @@ export default class SolanaSignTransaction extends AbstractMethod<'solanaSignTra
 
     init() {
         const { payload } = this;
+
+        if (payload.payment_req) {
+            console.warn(
+                '[solanaSignTransaction payload - copy for tests]',
+                JSON.stringify({ payment_req: payload }, null, 2),
+            );
+            console.warn(decodeDebugSolanaTx(payload.serializedTx));
+        }
 
         // validate bundle type
         Assert(SolanaSignTransactionSchema, payload);
