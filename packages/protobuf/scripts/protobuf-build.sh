@@ -38,8 +38,11 @@ git reset "origin/$REPO_BRANCH" --hard
 cd ..
 
 cd "$SCRIPTS_PATH"
-rm -rf ./build && mkdir -p ./build
+rm -rf ./build
+mkdir -p ./build
 cp  "$REPO_PATH"/common/protob/*.proto ./build
+rm -f ./build/messages-{webauthn,benchmark,nem,nostr}.proto
+
 buf generate
 cd ..
 yarn workspace @trezor/protobuf g:prettier --write {messages.json,src/messages.ts,src/definitions}
