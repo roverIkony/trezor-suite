@@ -79,11 +79,14 @@ export const WalletCreationScreen = () => {
 
             // handle entropy check failure
             if (isEntropyCheckEnabled && code === 'Failure_EntropyCheck') {
-                navigation.navigate(RootStackRoutes.DeviceCompromisedModal);
+                return navigation.navigate(RootStackRoutes.DeviceCompromisedModal);
+            }
+            // canceled on device -> cancel in suite
+            else if (code === 'Failure_ActionCancelled' || code === 'Method_Interrupted') {
+                return navigateToInitialScreen();
             }
 
-            // otherwise canceled on device
-            navigateToInitialScreen();
+            console.error(`Unknown definitive code: '${code}'`);
         }
     }, [
         dispatch,
