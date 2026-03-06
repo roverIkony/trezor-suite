@@ -1,3 +1,4 @@
+import { EVERSTAKE_PROVIDER } from '@suite-common/wallet-config';
 import { BigNumber } from '@trezor/utils';
 
 export const CARDANO_APY_MIN_THRESHOLD = 1.8;
@@ -16,7 +17,7 @@ export const MIN_CARDANO_BALANCE_FOR_STAKING = MIN_CARDANO_AMOUNT_FOR_STAKING.pl
 
 export const CARDANO_EVERSTAKE_STAKING_POOL = {
     hex: '88d719a2d9b57e7f68a77e70b3e8b8e17c76c74dc12ea52e159bb89f',
-    bech32: 'pool13rt3ngkek4l876980ect869cu978d36dcyh22ts4nwuf7ncq02u',
+    bech32: EVERSTAKE_PROVIDER.cardanoPoolIds[2],
 };
 
 export const CARDANO_EVERSTAKE_DREP = {
@@ -36,8 +37,4 @@ export const FIVE_BINARIES_POOLS = [
     'pool1z9m2kxeat06t30yf6ar7sqpert0cjdgxzcv2dv36dcwcqcqtgk4',
 ];
 
-export const EVERSTAKE_POOLS = [
-    'pool1sysgx87cwxnqy0pqn8g97gdhd0dmre9rw3jvpn2k7apuwa7cgkn',
-    'pool1n0uxgs5qfk5n9xl7qvq9jt8zuu02cntrsjnjayjlqtejyffnemj',
-    'pool13rt3ngkek4l876980ect869cu978d36dcyh22ts4nwuf7ncq02u',
-];
+export const EVERSTAKE_POOLS = EVERSTAKE_PROVIDER.cardanoPoolIds;

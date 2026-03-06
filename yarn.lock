@@ -11645,6 +11645,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@suite-common/wallet-constants@workspace:suite-common/wallet-constants"
   dependencies:
+    "@suite-common/wallet-config": "workspace:*"
     "@trezor/utils": "workspace:*"
   languageName: unknown
   linkType: soft

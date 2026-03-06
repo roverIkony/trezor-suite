@@ -5,6 +5,9 @@ import {
     STAKING_TYPES,
     StakingNetworkSymbol,
     StakingNetworkType,
+    getStakingProviderByCardanoPoolId,
+    getStakingProviderByEthereumPoolName,
+    getStakingProviderBySolanaVoterPubkey,
 } from '@suite-common/wallet-config';
 import {
     CARDANO_EPOCH_DAYS,
@@ -31,7 +34,6 @@ import {
     PrecomposedLevels,
     StakingLimits,
     StakingPoolExtended,
-    WalletAccountTransaction,
 } from '@suite-common/wallet-types';
 import { exhaustive } from '@trezor/type-utils';
 import { BigNumber } from '@trezor/utils';
@@ -41,13 +43,11 @@ import { subunitsToUnits } from './amountUtils';
 import {
     getAdaAccountTotalStakingBalance,
     isSupportedAdaStakingNetworkSymbol,
-    subtypeToStakeTypeMap,
 } from './cardanoStakingUtils';
 import {
     getAccountEverstakeStakingPool,
     getEthAccountTotalStakingBalance,
     isSupportedEthStakingNetworkSymbol,
-    signatureToStakeTypeMap,
 } from './ethereumStakingUtils';
 import {
     getSolAccountTotalStakingBalance,
@@ -71,7 +71,7 @@ const STAKING_BALANCE_BY_TYPE = {
 
 export const getAccountTotalStakingBalance = (account: Account) =>
     isStakingNetworkType(account.networkType)
-        ? STAKING_BALANCE_BY_TYPE[account.networkType](account)
+        ? STAKING_BALANCE_BY_TYPE[account.networkType as StakingNetworkType](account)
         : null;
 
 export const isSupportedStakingNetworkSymbol = (symbol: NetworkSymbol) =>
@@ -232,18 +232,49 @@ export const calculateRewards = (amount: string, apyPercent: number | null, days
     return currentRewards;
 };
 
-export const getTxStakeType = (tx: WalletAccountTransaction) => {
-    const signature = tx?.ethereumSpecific?.parsedData?.methodId;
+export const getStakingProvidersForAnalytics = (accounts: Account[]): string[] => {
+    const providers = new Set<string>();
 
-    if (signature) {
-        return signatureToStakeTypeMap[signature];
-    }
+    accounts.forEach(account => {
+        const stakingBalance = getAccountTotalStakingBalance(account);
+        if (!stakingBalance || new BigNumber(stakingBalance).lte(0)) {
+            return;
+        }
 
-    if (tx?.solanaSpecific?.stakeOperation) {
-        return tx?.solanaSpecific.stakeOperation?.type;
-    }
+        switch (account.networkType) {
+            case 'ethereum':
+                account.misc?.stakingPools?.forEach(pool => {
+                    const provider = getStakingProviderByEthereumPoolName(pool.name);
+                    providers.add(provider?.id ?? pool.name.toLowerCase());
+                });
+                break;
+            case 'solana':
+                [
+                    ...(account.misc?.solStakingAccounts ?? []),
+                    ...(account.misc?.solExternalStakingAccounts ?? []),
+                ].forEach(stakingAccount => {
+                    if (stakingAccount.voterPubkey) {
+                        const provider = getStakingProviderBySolanaVoterPubkey(
+                            stakingAccount.voterPubkey,
+                        );
+                        providers.add(provider?.id ?? 'external');
+                    } else {
+                        providers.add('external');
+                    }
+                });
+                break;
+            case 'cardano': {
+                const poolId = account.misc?.staking?.poolId;
+                if (!poolId) break;
 
-    if (tx?.cardanoSpecific?.subtype) {
-        return subtypeToStakeTypeMap[tx?.cardanoSpecific.subtype];
-    }
+                const provider = getStakingProviderByCardanoPoolId(poolId);
+                providers.add(provider?.id ?? poolId);
+                break;
+            }
+            default:
+                break;
+        }
+    });
+
+    return Array.from(providers);
 };

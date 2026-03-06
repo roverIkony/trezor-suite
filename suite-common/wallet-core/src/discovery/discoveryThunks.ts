@@ -31,17 +31,16 @@ import { Account, DiscoveryStatus, TokenSymbol, toTokenAddress } from '@suite-co
 import {
     getAccountTotalStakingBalance,
     getAccountsWithSomeTransactionHistory,
+    getStakingProvidersForAnalytics,
 } from '@suite-common/wallet-utils';
 import TrezorConnect, {
     AccountInfo,
-    BundleProgress,
     DeviceState,
     DeviceUniquePath,
     StaticSessionId,
     UI_REQUEST,
     UI_RESPONSE,
 } from '@trezor/connect';
-import { DiscoverAccountsProgress } from '@trezor/connect/src/types/api/discoverAccounts';
 import { BigNumber, typedObjectEntries } from '@trezor/utils';
 
 import { DISCOVERY_MODULE_PREFIX, discoveryActions } from './discoveryActions';
@@ -54,8 +53,6 @@ import { selectIsDeviceAutoEjectEnabled } from '../settings/walletSettingsReduce
 
 const USER_UI_CANCEL_CODE = 'USER_UI_CANCEL';
 const DEVICE_CANCELLATION_CODES = ['Method_Cancel', 'Failure_ActionCancelled'];
-
-type ProgressEvent = BundleProgress<DiscoverAccountsProgress>['payload'];
 
 function assertDeviceIsAuthorized(device?: TrezorDevice): asserts device is AuthorizedDevice {
     if (!device?.state?.staticSessionId) {
@@ -305,6 +302,7 @@ const trackCompleteDiscoveryResult = (
                     numberOfStakedAccounts: accounts.filter(account =>
                         new BigNumber(getAccountTotalStakingBalance(account) || 0).gt(0),
                     ).length,
+                    stakingProviders: getStakingProvidersForAnalytics(accounts),
                 },
             });
         }
