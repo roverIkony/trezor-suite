@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { useTranslation } from '@suite/intl';
 import { isMacOs } from '@trezor/env-utils';
@@ -27,12 +27,14 @@ export const useBioAuthDesktopApi = () => {
     );
     const messageError = translationString('TR_BIO_AUTH_FAILED');
     const [isCallInProgress, setIsCallInProgress] = useState(false);
+    const isCallInProgressRef = useRef(false);
     const [optimisticUpdateIsBioAuthEnabled, setOptimisticUpdateIsBioAuthEnabled] = useState<
         boolean | null
     >(null);
 
     const requestBioAuthChange = useCallback(async () => {
-        if (isCallInProgress) return;
+        if (isCallInProgressRef.current) return;
+        isCallInProgressRef.current = true;
         setIsCallInProgress(true);
         const nextValue = !isBioAuthEnabled;
         setOptimisticUpdateIsBioAuthEnabled(nextValue);
@@ -43,20 +45,17 @@ export const useBioAuthDesktopApi = () => {
                 messageError,
             }),
         );
+        isCallInProgressRef.current = false;
         setIsCallInProgress(false);
         setOptimisticUpdateIsBioAuthEnabled(null);
-    }, [
-        dispatch,
-        isBioAuthEnabled,
-        setIsCallInProgress,
-        messageSuccess,
-        messageError,
-        isCallInProgress,
-    ]);
+    }, [dispatch, isBioAuthEnabled, setIsCallInProgress, messageSuccess, messageError]);
 
     const requestBioAuthValidation = useCallback(async () => {
+        if (isCallInProgressRef.current) return;
+        isCallInProgressRef.current = true;
         setIsCallInProgress(true);
         await dispatch(requestBioAuthValidationThunk({ messageSuccess, messageError }));
+        isCallInProgressRef.current = false;
         setIsCallInProgress(false);
     }, [dispatch, messageSuccess, messageError]);
 

@@ -251,7 +251,16 @@ const init = async () => {
         cspNonce,
     });
 
+    // Late-bound: assigned after initBioAuthModule, checked in reactivateWindow
+    let checkBioAuthValidating: (() => boolean) | null = null;
+
     const reactivateWindow = () => {
+        // Don't aggressively steal focus while Windows Hello credential dialog is open
+        if (checkBioAuthValidating?.()) {
+            logger.info('main', 'Bio auth validating, skipping window reactivation');
+
+            return;
+        }
         // Someone tried to run a second instance, we should focus our window.
         logger.info('main', 'Second instance detected, focusing main window');
         let mainWindow = mainWindowProxy.getInstance();
@@ -316,10 +325,16 @@ const init = async () => {
         cspNonce,
     });
 
-    const { onLoad: loadBioAuthModule, onQuit: quitBioAuthModule } = initBioAuthModule({
+    const {
+        onLoad: loadBioAuthModule,
+        onQuit: quitBioAuthModule,
+        isValidating,
+    } = initBioAuthModule({
         mainWindowProxy,
         store,
     });
+
+    checkBioAuthValidating = isValidating;
 
     ipcMain.handle('browser-window/reload', ipcEvent => {
         validateIpcMessage({ ipcEvent });

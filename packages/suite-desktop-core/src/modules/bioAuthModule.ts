@@ -42,6 +42,7 @@ abstract class BioAuth extends TypedEmitter<{
     private invalidationTimeouts: Record<string, NodeJS.Timeout> = {};
 
     private validated: number = 0;
+    public validating: boolean = false;
 
     public setEnabled(enabled: boolean) {
         this.enabled = enabled;
@@ -279,14 +280,19 @@ export const initBioAuthModule = ({
             bioAuth?.setEnabled(enabled);
         });
 
-        ipcMain.handle('bio-auth/validate-bio-auth', (ipcEvent, params) => {
+        ipcMain.handle('bio-auth/validate-bio-auth', async (ipcEvent, params) => {
             validateIpcMessage({ ipcEvent });
 
             if (!bioAuth?.initialized) {
                 throw new Error('BioAuth module is not initialized (calling validate-bio-auth)');
             }
 
-            return bioAuth.validate(params.message ?? PROMPT_REASON);
+            bioAuth.validating = true;
+            try {
+                return await bioAuth.validate(params.message ?? PROMPT_REASON);
+            } finally {
+                if (bioAuth) bioAuth.validating = false;
+            }
         });
 
         ipcMain.handle('bio-auth/get-validation-status', ipcEvent => {
@@ -344,5 +350,7 @@ export const initBioAuthModule = ({
         bioAuth = undefined;
     };
 
-    return { onLoad, onQuit };
+    const isValidating = () => bioAuth?.validating ?? false;
+
+    return { onLoad, onQuit, isValidating };
 };
