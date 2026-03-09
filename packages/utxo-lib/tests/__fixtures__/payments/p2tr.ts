@@ -56,7 +56,7 @@ export const fixtures = {
         },
         {
             description: 'pubkey is too long',
-            exception: 'of type ?Buffer|Buffer, got Buffer',
+            exception: 'Expected Union',
             arguments: {
                 pubkey: 'cc8a4bc64d897bddc5fbc2f670f7a8ba0b386779106cf1223c6fc5d7cd6fc1150000',
             },

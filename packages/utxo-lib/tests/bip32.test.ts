@@ -152,7 +152,7 @@ it('throws on wrong types', () => {
     fixtures.invalid.derive.forEach(fx => {
         expect(() => {
             master.derive(fx as any);
-        }).toThrow(/Expected UInt32/);
+        }).toThrow(/Expected integer/);
     });
 
     fixtures.invalid.deriveHardened.forEach(fx => {
@@ -164,7 +164,7 @@ it('throws on wrong types', () => {
     fixtures.invalid.derivePath.forEach(fx => {
         expect(() => {
             master.derivePath(fx as any);
-        }).toThrow(/Expected BIP32Path, got/);
+        }).toThrow(/Expected BIP32 Path/);
     });
 
     const ZERO = Buffer.alloc(32, 0);
@@ -172,9 +172,7 @@ it('throws on wrong types', () => {
 
     expect(() => {
         BIP32.fromPrivateKey(Buffer.alloc(2), ONES);
-    }).toThrow(
-        /Expected property "privateKey" of type Buffer\(Length: 32\), got Buffer\(Length: 2\)/,
-    );
+    }).toThrow(/Expected BufferN/);
 
     expect(() => {
         BIP32.fromPrivateKey(ZERO, ONES);

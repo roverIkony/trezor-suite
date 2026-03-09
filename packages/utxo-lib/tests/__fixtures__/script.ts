@@ -180,7 +180,7 @@ export const fixtures = {
         ],
         fromASM: [
             {
-                description: 'Expected Hex, got String "0xff"',
+                description: 'Expected Hex, got 0xff',
                 script: '0xff OP_CHECKSIG',
             },
         ],

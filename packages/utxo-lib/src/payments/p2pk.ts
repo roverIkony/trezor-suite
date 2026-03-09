@@ -5,7 +5,8 @@ import ecc from 'tiny-secp256k1';
 import { bitcoin as BITCOIN_NETWORK } from '../networks';
 import * as bscript from '../script';
 import * as lazy from './lazy';
-import { Payment, PaymentOpts, StackFunction, typeforce } from '../types';
+import { Payment, PaymentOpts, StackFunction } from '../types';
+import { BufferSchema, Type, assertType } from '../types/validation';
 
 const { OPS } = bscript;
 
@@ -17,17 +18,23 @@ export function p2pk(a: Payment, opts?: PaymentOpts): Payment {
 
     opts = Object.assign({ validate: true }, opts || {});
 
-    typeforce(
-        {
-            network: typeforce.maybe(typeforce.Object),
-            output: typeforce.maybe(typeforce.Buffer),
-            pubkey: typeforce.maybe(ecc.isPoint),
-
-            signature: typeforce.maybe(bscript.isCanonicalScriptSignature),
-            input: typeforce.maybe(typeforce.Buffer),
-        },
+    assertType(
+        Type.Object(
+            {
+                network: Type.Optional(Type.Object({}, { additionalProperties: true })),
+                output: Type.Optional(BufferSchema),
+                pubkey: Type.Optional(BufferSchema),
+                signature: Type.Optional(BufferSchema),
+                input: Type.Optional(BufferSchema),
+            },
+            { additionalProperties: true },
+        ),
         a,
     );
+
+    if (a.pubkey && !ecc.isPoint(a.pubkey)) throw new TypeError('Expected isPoint for pubkey');
+    if (a.signature && !bscript.isCanonicalScriptSignature(a.signature))
+        throw new TypeError('Expected canonical script signature');
 
     const _chunks = lazy.value(() => bscript.decompile(a.input!)) as StackFunction;
 

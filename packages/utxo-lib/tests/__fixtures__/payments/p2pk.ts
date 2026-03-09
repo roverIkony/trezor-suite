@@ -74,8 +74,7 @@ export const fixtures = {
         },
         {
             description: 'Non-canonical signature',
-            exception:
-                'Expected property "signature" of type ?isCanonicalScriptSignature, got Buffer',
+            exception: 'Expected canonical script signature',
             arguments: {
                 pubkey: '030000000000000000000000000000000000000000000000000000000000000001',
                 signature: '3044',

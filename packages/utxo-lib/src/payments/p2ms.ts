@@ -5,7 +5,8 @@ import ecc from 'tiny-secp256k1';
 import { bitcoin as BITCOIN_NETWORK } from '../networks';
 import * as bscript from '../script';
 import * as lazy from './lazy';
-import { Payment, PaymentOpts, Stack, typeforce } from '../types';
+import { Payment, PaymentOpts, Stack } from '../types';
+import { BufferSchema, Type, assertType, isNumber } from '../types/validation';
 
 const { OPS } = bscript;
 
@@ -31,19 +32,24 @@ export function p2ms(a: Payment, opts?: PaymentOpts): Payment {
         );
     }
 
-    typeforce(
-        {
-            network: typeforce.maybe(typeforce.Object),
-            m: typeforce.maybe(typeforce.Number),
-            n: typeforce.maybe(typeforce.Number),
-            output: typeforce.maybe(typeforce.Buffer),
-            pubkeys: typeforce.maybe(typeforce.arrayOf(ecc.isPoint)),
-
-            signatures: typeforce.maybe(typeforce.arrayOf(isAcceptableSignature)),
-            input: typeforce.maybe(typeforce.Buffer),
-        },
+    assertType(
+        Type.Object(
+            {
+                network: Type.Optional(Type.Object({}, { additionalProperties: true })),
+                m: Type.Optional(Type.Number()),
+                n: Type.Optional(Type.Number()),
+                output: Type.Optional(BufferSchema),
+                pubkeys: Type.Optional(Type.Array(BufferSchema)),
+                signatures: Type.Optional(Type.Array(Type.Any())),
+                input: Type.Optional(BufferSchema),
+            },
+            { additionalProperties: true },
+        ),
         a,
     );
+
+    if (a.pubkeys && !a.pubkeys.every(x => ecc.isPoint(x)))
+        throw new TypeError('Expected isPoint for all pubkeys');
 
     const network = a.network || BITCOIN_NETWORK;
     const o: Payment = { name: 'p2ms', network };
@@ -115,9 +121,8 @@ export function p2ms(a: Payment, opts?: PaymentOpts): Payment {
     if (opts.validate) {
         if (a.output) {
             decode(a.output);
-            if (!typeforce.Number(chunks[0])) throw new TypeError('Output is invalid');
-            if (!typeforce.Number(chunks[chunks.length - 2]))
-                throw new TypeError('Output is invalid');
+            if (!isNumber(chunks[0])) throw new TypeError('Output is invalid');
+            if (!isNumber(chunks[chunks.length - 2])) throw new TypeError('Output is invalid');
             if (chunks[chunks.length - 1] !== OPS.OP_CHECKMULTISIG)
                 throw new TypeError('Output is invalid');
 
