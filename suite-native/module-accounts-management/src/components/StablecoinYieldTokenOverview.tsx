@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { useAllYieldOpportunities } from '@suite-common/earn-api';
 import { AccountsRootState, selectAccountByKey } from '@suite-common/wallet-core';
 import { AccountKey, TokenAddress, TokenSymbol } from '@suite-common/wallet-types';
-import { Box, Card, CardDivider, HStack, InlineAlertBox, Text, VStack } from '@suite-native/atoms';
+import { Box, Card, CardDivider, HStack, Text, VStack } from '@suite-native/atoms';
 import { FeatureFlag, useFeatureFlag } from '@suite-native/feature-flags';
 import { TokenAmountFormatter } from '@suite-native/formatters';
 import { CryptoIconWithNetwork, Icon } from '@suite-native/icons';

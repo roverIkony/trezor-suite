@@ -18,9 +18,10 @@ export const useStablecoinYieldListData = () => {
 
     return useMemo(() => {
         if (!isDebugEnabled) {
-            return { listData: [] };
+            return { activeItems: [], promoItems: [], supportedYieldOpportunities: [] };
         }
-        const yieldItems: StablecoinYieldEarnItem[] = [];
+        const activeItems: StablecoinYieldEarnItem[] = [];
+        const promoItems: StablecoinYieldEarnItem[] = [];
 
         SUPPORTED_STABLECOINS.forEach(({ symbol: stablecoinSymbol, networks }) => {
             networks.forEach(yieldNetwork => {
@@ -61,6 +62,7 @@ export const useStablecoinYieldListData = () => {
                 });
 
                 const defaultYieldItem: StablecoinYieldEarnItem = {
+                    id: vault.id,
                     type: 'stablecoin-yield',
                     vaultName: vault.outputToken?.name || '',
                     tokenSymbol: stablecoinSymbol as TokenSymbol,
@@ -72,6 +74,8 @@ export const useStablecoinYieldListData = () => {
                     apy,
                 };
 
+                promoItems.push(defaultYieldItem);
+
                 if (accountsWithToken.length > 0) {
                     accountsWithToken.forEach(account => {
                         const token = account.tokens?.find(t => {
@@ -82,8 +86,9 @@ export const useStablecoinYieldListData = () => {
                             return t.symbol?.toUpperCase() === stablecoinSymbol;
                         });
 
-                        yieldItems.push({
+                        activeItems.push({
                             ...defaultYieldItem,
+                            id: `${vault.id}-${account.key}`,
                             contractAddress: (token?.contract ||
                                 vault.token.address ||
                                 '') as TokenAddress,
@@ -92,14 +97,10 @@ export const useStablecoinYieldListData = () => {
                             tokenBalance: token?.balance ?? null,
                         });
                     });
-                } else {
-                    yieldItems.push(defaultYieldItem);
                 }
             });
         });
 
-        const listData = yieldItems.length > 0 ? ['Stablecoin yield', ...yieldItems] : [];
-
-        return { listData };
+        return { activeItems, promoItems: ['stablecoin-yield', ...promoItems] };
     }, [accounts, yieldOpportunities, isDebugEnabled]);
 };

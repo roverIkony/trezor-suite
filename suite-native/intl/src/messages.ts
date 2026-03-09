@@ -2351,6 +2351,18 @@ export const messages = {
         earnScreen: {
             title: 'Earn',
             subtitle: 'Staking can be currently managed only in Trezor Suite for desktop.',
+            otherOpportunities: 'Other opportunities',
+            depositsCard: {
+                title: 'Your deposits',
+                staking: 'Staking',
+                stablecoin: 'Stablecoin',
+                stablecoinYield: 'Stablecoin yield',
+                networkStaking: '{networkName} staking',
+            },
+            activeSheet: {
+                stakingTitle: 'Your stakes',
+                stablecoinYieldTitle: 'Your yields',
+            },
             earnItem: {
                 rewards: 'Rewards',
                 pending: 'Activation pending',
@@ -2358,7 +2370,7 @@ export const messages = {
             infoModal: {
                 title: 'Manage {earnType} in Trezor Suite for desktop',
                 subtitle: 'Go to the link below on your computer and download the desktop app.',
-                copyLabel: 'tap to copy',
+                copyLabel: 'Tap to copy',
             },
             adaInfo: 'Your ADA stays fully accesible while earning rewards.',
         },
@@ -2372,8 +2384,10 @@ export const messages = {
         trezorDesktop: 'Trezor Suite for desktop or web.',
         adaStaysFullyAccessuble: 'Your ADA stays fully accesible while earning rewards.',
         infoBanner: {
+            updateProviderTitle: 'Save your ADA rewards by updating your staking provider',
+            updateProviderButton: 'Update provider',
             providerReducingRewards:
-                'Your current provider is reducing ADA rewards. Update your provider on desktop and earn {apy}% APY.',
+                'Current provider is deprecating staking pool and your rewards will be reduced to 0% APY.',
             updateToNewProvider:
                 'Update to our new provider, Everstake, and earn ~{apy}% APY. Your ADA with our previous provider is safe, and your rewards stay intact, though rates aren’t guaranteed.',
             rewardsReduced: 'Cardano staking rewards reduced',

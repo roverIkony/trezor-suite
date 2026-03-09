@@ -3,11 +3,15 @@
     "compilerOptions": { "outDir": "libDev" },
     "references": [
         { "path": "../../suite-common/device" },
+        { "path": "../../suite-common/earn-api" },
         {
             "path": "../../suite-common/formatters"
         },
         {
             "path": "../../suite-common/wallet-config"
+        },
+        {
+            "path": "../../suite-common/wallet-constants"
         },
         {
             "path": "../../suite-common/wallet-core"
@@ -31,8 +35,10 @@
         { "path": "../navigation" },
         { "path": "../services" },
         { "path": "../staking" },
+        { "path": "../test-utils" },
         { "path": "../../packages/styles" },
         { "path": "../../packages/theme" },
-        { "path": "../../packages/urls" }
+        { "path": "../../packages/urls" },
+        { "path": "../../packages/utils" }
     ]
 }
