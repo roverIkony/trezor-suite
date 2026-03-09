@@ -44,7 +44,7 @@ For more instructions [refer to this document](https://github.com/trezor/trezor-
 
 ### Version 10
 
-Version 10 is the current major version. See [README.md](./README.md) for up-to-date documentation.
+Version 10 is the current major version and is currently in alpha. See [README.md](./README.md) for up-to-date documentation.
 
 ### Version 9
 
