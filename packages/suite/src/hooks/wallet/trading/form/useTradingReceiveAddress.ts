@@ -17,7 +17,7 @@ import {
     tradingExchangeActions,
 } from '@suite-common/trading';
 import { Account } from '@suite-common/wallet-types';
-import { filterReceiveAccounts } from '@suite-common/wallet-utils';
+import { filterReceiveAccounts, isAddressValid } from '@suite-common/wallet-utils';
 
 import { useNetworkSupport } from 'src/hooks/settings/useNetworkSupport';
 import { useDispatch, useSelector } from 'src/hooks/suite';
@@ -181,9 +181,15 @@ export const useTradingReceiveAddress = ({
         }
 
         if (isPreviousRouteFromTradeSection && persistedReceiveAddress && canUseNonSuiteAccount) {
-            selectNonSuiteAddress(persistedReceiveAddress);
+            // Only restore the persisted address if it is valid for the expected receive network.
+            // This prevents cross-network address contamination (e.g. a BTC address being used
+            // in an ETH receive field) after reconnecting a device or changing the receive asset.
+            // Note: `symbol` is guaranteed to be truthy here because of the early return above.
+            if (isAddressValid(persistedReceiveAddress, symbol)) {
+                selectNonSuiteAddress(persistedReceiveAddress);
 
-            return;
+                return;
+            }
         }
 
         const preferredReceiveAccountKey =
@@ -254,9 +260,13 @@ export const useTradingReceiveAddress = ({
         if (!receiveAddressValue) return undefined;
         if (receiveAddressValue.trim() === '') return undefined;
         if (methods.formState.errors.address) return undefined;
+        // Reject an address that does not belong to the expected receive network.
+        // This guards against cross-network contamination (e.g. a BTC address ending up
+        // in an ETH receive field) regardless of how the value was set.
+        if (symbol && !isAddressValid(receiveAddressValue, symbol)) return undefined;
 
         return receiveAddressValue;
-    }, [receiveAddressValue, methods.formState.errors.address]);
+    }, [receiveAddressValue, methods.formState.errors.address, symbol]);
 
     const extraField = useMemo(() => {
         if (!extraFieldValue) return undefined;
