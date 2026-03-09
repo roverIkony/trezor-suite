@@ -74,13 +74,20 @@ const Hash256bit = BufferNSchema(32);
 // Assertion & checking utilities
 // ---------------------------------------------------------------------------
 
+/** Format a value for use in error messages. Handles Buffers safely. */
+function formatValue(value: unknown): string {
+    if (Buffer.isBuffer(value)) return `Buffer(Length: ${value.length})`;
+
+    return String(value);
+}
+
 /** Throws TypeError if `value` does not match `schema`. */
 function assertType(schema: TSchema, value: unknown): void {
     if (!Value.Check(schema, value)) {
         const errors = [...Value.Errors(schema, value)];
         const first = errors[0];
         const message = first
-            ? `Expected ${first.schema.type ?? first.schema[Kind] ?? 'unknown'}, got ${String(first.value)} at ${first.path}`
+            ? `Expected ${first.schema.type ?? first.schema[Kind] ?? 'unknown'}, got ${formatValue(first.value)} at ${first.path}`
             : 'Type check failed';
         throw new TypeError(message);
     }

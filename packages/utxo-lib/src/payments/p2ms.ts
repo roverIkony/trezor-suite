@@ -40,7 +40,7 @@ export function p2ms(a: Payment, opts?: PaymentOpts): Payment {
                 n: Type.Optional(Type.Number()),
                 output: Type.Optional(BufferSchema),
                 pubkeys: Type.Optional(Type.Array(BufferSchema)),
-                signatures: Type.Optional(Type.Array(Type.Any())),
+                signatures: Type.Optional(Type.Array(Type.Union([BufferSchema, Type.Number()]))),
                 input: Type.Optional(BufferSchema),
             },
             { additionalProperties: true },
@@ -50,6 +50,8 @@ export function p2ms(a: Payment, opts?: PaymentOpts): Payment {
 
     if (a.pubkeys && !a.pubkeys.every(x => ecc.isPoint(x)))
         throw new TypeError('Expected isPoint for all pubkeys');
+    if (a.signatures && !a.signatures.every(isAcceptableSignature))
+        throw new TypeError('Input has invalid signature(s)');
 
     const network = a.network || BITCOIN_NETWORK;
     const o: Payment = { name: 'p2ms', network };
