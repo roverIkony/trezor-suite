@@ -24,6 +24,60 @@ test.describe('Trading - Swap coin to token', { tag: ['@webOnly', '@T3W1', '@T3T
     test.use({
         deviceSetup: { mnemonic: 'mnemonic_academic', passphrase_protection: true },
     });
+
+    test.describe('provider visibility when buy network has no account', () => {
+        test.beforeEach(
+            async ({
+                page,
+                onboardingPage,
+                dashboardPage,
+                tradingMock,
+                walletPage,
+                settingsPage,
+            }) => {
+                await test.step('Mocking responses', async () => {
+                    await page.route(invityEndpoint.swapQuotes, route => {
+                        route.fulfill({ json: swapQuotesSolanaUSDC });
+                    });
+                    await tradingMock.routeSwapTrade(swapTradeSolanaUSDC);
+                    await tradingMock.routeSolanaSendRequests();
+                });
+                await onboardingPage.completeOnboarding();
+                await settingsPage.changeNetworks({
+                    enableNetworks: ['sol'],
+                    disableNetworks: ['btc', 'eth'],
+                });
+                await dashboardPage.deviceSwitchingOpenButton.click();
+                await dashboardPage.addHiddenWallet(process.env.PASSPHRASE!);
+                await walletPage.openSwapTrading({ symbol: 'sol' });
+            },
+        );
+
+        test('Show provider for token without selected receive account', async ({
+            tradingPage,
+        }) => {
+            await test.step('Fill in a Swap form without selecting receive account', async () => {
+                await tradingPage.fillSwapForm({
+                    amount: sendAmount,
+                    sellAsset: {
+                        searchFilter: 'Solana #1',
+                        networkSymbol: 'sol',
+                    },
+                    buyAsset: {
+                        searchFilter: 'USDC',
+                        networkFilter: 'eth',
+                        assetCryptoId: usdcMint as CryptoId,
+                    },
+                });
+            });
+
+            await test.step('Show the loaded provider offer', async () => {
+                await expect(tradingPage.quotes.bestOfferAmount).toHaveText(formattedReceiveAmount);
+                await expect(tradingPage.quotes.selectedProvider).toContainText(provider);
+            });
+        });
+    });
+
     test.beforeEach(
         async ({ page, onboardingPage, dashboardPage, tradingMock, walletPage, settingsPage }) => {
             await test.step('Mocking responses', async () => {
