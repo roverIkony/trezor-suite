@@ -126,13 +126,15 @@ Napi::String requestHello(const Napi::CallbackInfo& info) {
             if (helloWindow == NULL) return;
             
             // Brief HWND_TOPMOST to force above Electron window, then remove it.
-            // SWP_NOACTIVATE avoids touching the dialog's activation/focus state
-            // so the PIN input field keeps working properly.
+            // After z-order is settled, call SetForegroundWindow once so the
+            // dialog gets keyboard focus (needed when Electron is still active,
+            // e.g. Settings toggle). No monitor loop, no keybd_event.
             SetWindowPos(helloWindow, HWND_TOPMOST, 0, 0, 0, 0,
                         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-            Sleep(100);
+            Sleep(50);
             SetWindowPos(helloWindow, HWND_NOTOPMOST, 0, 0, 0, 0,
                         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            SetForegroundWindow(helloWindow);
         });
         
         std::thread staThread([promptMessage, &resultString, &threadCompleted, &threadException]() {
