@@ -126,13 +126,15 @@ Napi::String requestHello(const Napi::CallbackInfo& info) {
             if (helloWindow == NULL) return;
             
             // Brief HWND_TOPMOST to force above Electron window, then remove it.
-            // SWP_NOACTIVATE avoids touching the dialog's activation/focus state
-            // so the PIN input field keeps working properly.
             SetWindowPos(helloWindow, HWND_TOPMOST, 0, 0, 0, 0,
                         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
             Sleep(100);
             SetWindowPos(helloWindow, HWND_NOTOPMOST, 0, 0, 0, 0,
                         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            // Activate the dialog so it receives input focus.
+            // Safe now because the JS side blurs the active DOM element before
+            // calling validate, so Chromium won't intercept keystrokes.
+            SetForegroundWindow(helloWindow);
         });
         
         std::thread staThread([promptMessage, &resultString, &threadCompleted, &threadException]() {
