@@ -288,6 +288,7 @@ export const initBioAuthModule = ({
             }
 
             bioAuth.validating = true;
+
             try {
                 return await bioAuth.validate(params.message ?? PROMPT_REASON);
             } finally {

@@ -38,6 +38,13 @@ export const useBioAuthDesktopApi = () => {
         setIsCallInProgress(true);
         const nextValue = !isBioAuthEnabled;
         setOptimisticUpdateIsBioAuthEnabled(nextValue);
+
+        // Release DOM focus so Chromium's keyboard pipeline doesn't intercept
+        // keystrokes meant for the Windows Hello credential dialog's PIN input.
+        if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+        }
+
         await dispatch(
             requestBioAuthChangeThunk({
                 payload: nextValue,
