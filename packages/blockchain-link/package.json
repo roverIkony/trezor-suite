@@ -64,7 +64,6 @@
         "test:unit": "yarn g:jest --verbose -c jest.config.unit.js",
         "test:integration": "yarn g:jest -c jest.config.integration.js",
         "type-check": "yarn g:tsc --build tsconfig.json",
-        "prepublishOnly": "yarn tsx ../../scripts/publish/prepublishNPM.js",
         "depcheck": "yarn g:depcheck"
     },
     "devDependencies": {
