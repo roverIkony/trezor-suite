@@ -97,23 +97,37 @@ test.describe('TrezorConnect popup web', { tag: ['@smoke', '@T3T1', '@webOnly'] 
             // expand method tester
             await page.getByTestId('@api-playground/collapsible-box').click();
             await expect(page.getByTestId('@submit-button')).toBeVisible();
-            const [suite] = await Promise.all([
+
+            // --- Cancel on Grant Permissions modal ---
+            const [suite1] = await Promise.all([
                 page.waitForEvent('popup', { timeout: 30_000 }),
                 page.getByTestId('@submit-button').click(),
             ]);
-            const connectPermissionsModal = new ConnectPermissionsModal(suite);
-            await expect(connectPermissionsModal.appName).toHaveText('Trezor Connect Explorer', {
+            const modal1 = new ConnectPermissionsModal(suite1);
+            await expect(modal1.appName).toHaveText('Trezor Connect Explorer', {
                 timeout: 15_000,
             });
-            await connectPermissionsModal.confirmButton.click();
+            await modal1.cancelButton.click();
 
-            await expect(connectPermissionsModal.loadingHeader).toHaveText(
-                'Export Bitcoin address',
-            );
-            await suite.getByTestId('@connect-address-confirmation/close-button').click();
+            const response1 = page.getByTestId('@response');
+            await expect(response1).toHaveText(/success: false/);
 
-            const response = page.getByTestId('@response');
-            await expect(response).toHaveText(/success: false/);
+            // --- Cancel after confirming permissions (on address confirmation) ---
+            const [suite2] = await Promise.all([
+                page.waitForEvent('popup', { timeout: 30_000 }),
+                page.getByTestId('@submit-button').click(),
+            ]);
+            const modal2 = new ConnectPermissionsModal(suite2);
+            await expect(modal2.appName).toHaveText('Trezor Connect Explorer', {
+                timeout: 15_000,
+            });
+            await modal2.confirmButton.click();
+
+            await expect(modal2.loadingHeader).toHaveText('Export Bitcoin address');
+            await suite2.getByTestId('@connect-address-confirmation/close-button').click();
+
+            const response2 = page.getByTestId('@response');
+            await expect(response2).toHaveText(/success: false/);
         },
     );
 

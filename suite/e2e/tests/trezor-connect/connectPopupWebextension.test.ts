@@ -40,6 +40,7 @@ async function setupWebextensionTest(
     device: any,
     defaultContext: BrowserContext,
     userDataDirSuffix: string,
+    { skipPermissionConfirm = false } = {},
 ) {
     await defaultContext.close();
 
@@ -132,9 +133,11 @@ async function setupWebextensionTest(
     await expect(connectPermissionsModal.appName).toHaveText('Trezor Connect Explorer', {
         timeout: 15_000,
     });
-    connectPermissionsModal.confirmButton.click();
+    if (!skipPermissionConfirm) {
+        connectPermissionsModal.confirmButton.click();
 
-    await expect(connectPermissionsModal.loadingHeader).toHaveText('Export Bitcoin address');
+        await expect(connectPermissionsModal.loadingHeader).toHaveText('Export Bitcoin address');
+    }
 
     return { context, page, suite, connectPermissionsModal };
 }
@@ -190,18 +193,47 @@ test.describe(
                 }),
             },
             async ({ model, device, context: defaultContext }) => {
-                const { context, page, suite } = await setupWebextensionTest(
+                // --- Cancel on Grant Permissions modal ---
+                const {
+                    context,
+                    page,
+                    connectPermissionsModal: modal1,
+                } = await setupWebextensionTest(
                     model,
                     device,
                     defaultContext,
                     'connect-explorer-webextension-cancellation',
+                    { skipPermissionConfirm: true },
                 );
 
                 try {
-                    await suite.getByTestId('@connect-address-confirmation/close-button').click();
+                    await modal1.cancelButton.click();
 
-                    const response = page.getByTestId('@response');
-                    await expect(response).toHaveText(/success: false/);
+                    const response1 = page.getByTestId('@response');
+                    await expect(response1).toHaveText(/success: false/);
+
+                    // --- Cancel after confirming permissions (on address confirmation) ---
+                    const [suite2] = await Promise.all([
+                        context.waitForEvent('page', { timeout: 10_000 }),
+                        page.getByTestId('@submit-button').click(),
+                    ]);
+
+                    await suite2.waitForLoadState('domcontentloaded', { timeout: 10_000 });
+                    await suite2
+                        .getByTestId('@suite/menu/suite-index')
+                        .waitFor({ state: 'visible', timeout: 15_000 });
+
+                    const modal2 = new ConnectPermissionsModal(suite2);
+                    await expect(modal2.appName).toHaveText('Trezor Connect Explorer', {
+                        timeout: 15_000,
+                    });
+                    await modal2.confirmButton.click();
+
+                    await expect(modal2.loadingHeader).toHaveText('Export Bitcoin address');
+                    await suite2.getByTestId('@connect-address-confirmation/close-button').click();
+
+                    const response2 = page.getByTestId('@response');
+                    await expect(response2).toHaveText(/success: false/);
                 } finally {
                     await context.close();
                 }
