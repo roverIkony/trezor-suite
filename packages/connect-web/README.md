@@ -7,7 +7,7 @@ This package is bundled into web implementations. User interface is presented in
 Contains minimum of code required to:
 
 - Define `TrezorConnect` API object
-- Create and handle communication and lifecycle of `@trezor/connect-popup` hosted on `https://suite.trezor.io/web/connect-popup/`
+- Create and handle communication and lifecycle of `@trezor/connect` popup hosted on `https://suite.trezor.io/web/connect-popup/`
 
 ## Installation
 
