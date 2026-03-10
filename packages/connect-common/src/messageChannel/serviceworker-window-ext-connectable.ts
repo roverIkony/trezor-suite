@@ -164,6 +164,12 @@ export class ServiceWorkerWindowExtConnectableChannel<
      * immediately instead of waiting behind previously queued messages and
      * their settle delays.  Called before sending urgent messages such as
      * cancel / POPUP.CLOSED.
+     *
+     * Note: we intentionally do NOT resolve pending message promises here.
+     * The popup will receive the cancel message and respond with a properly
+     * typed error (e.g. Method_Cancel). If the popup dies before responding,
+     * the close monitor in the Popup class will call emitClosed() which
+     * resolves promises with Method_Interrupted.
      */
     override clearPendingSends(): void {
         this.sendChain = Promise.resolve();

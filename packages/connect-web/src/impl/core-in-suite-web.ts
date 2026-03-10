@@ -39,10 +39,13 @@ export class CoreInSuiteWeb implements ConnectImpl {
         // delayed behind queued sends (relevant for the webextension
         // channel whose sendChain serialises chrome.tabs.update calls).
         this._popupManager?.channel?.clearPendingSends();
-        this._popupManager?.channel?.postMessage({
-            type: POPUP.CLOSED,
-            payload: error ? { error } : {},
-        });
+        this._popupManager?.channel?.postMessage(
+            {
+                type: POPUP.CLOSED,
+                payload: error ? { error } : {},
+            },
+            { usePromise: false },
+        );
     }
 
     public init({ env, manifest, version, debug }: ConnectImplSettings): Promise<void> {
@@ -99,12 +102,12 @@ export class CoreInSuiteWeb implements ConnectImpl {
         if (!this._popupManager) {
             return createErrorMessage(ERRORS.TypedError('Init_NotInitialized'));
         }
-        this.logger.debug('call - awaiting popupManger.focusOrCreate()');
-
-        await this._popupManager.focusOrCreate();
-        this.logger.debug('call - popupManager.request() resolved');
-
         try {
+            this.logger.debug('call - awaiting popupManger.focusOrCreate()');
+
+            await this._popupManager.focusOrCreate();
+            this.logger.debug('call - popupManager.request() resolved');
+
             await this._popupManager.channel.init();
             this.logger.debug('call - popupManager.channel.init() resolved');
             await this._popupManager.handshakePromise?.promise;

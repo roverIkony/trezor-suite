@@ -65,14 +65,22 @@ const initProxyChannel = () => {
         }
 
         // Core is loaded in popup and initialized every time, so we send the settings from here.
-        impl.init({ env: 'webextension', ...proxySettings }).then(() => {
-            (TrezorConnect as any)[method](payload).then((response: any) => {
+        impl.init({ env: 'webextension', ...proxySettings })
+            .then(() =>
+                (TrezorConnect as any)[method](payload).then((response: any) => {
+                    channel.postMessage({
+                        ...response,
+                        id,
+                    });
+                }),
+            )
+            .catch((error: any) => {
                 channel.postMessage({
-                    ...response,
+                    success: false,
+                    payload: { error: error?.message ?? String(error) },
                     id,
                 });
             });
-        });
     });
 };
 
