@@ -27,6 +27,8 @@ const result = (methodName: string, defaults: any) =>
                     email: '',
                     appUrl: '',
                 },
+            }).catch(e => {
+                console.error(e);
             });
 
             // call actual implementation
