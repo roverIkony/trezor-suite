@@ -90,6 +90,10 @@ export const ReactToastifyStyles = styled.div`
         top: var(--toastify-toast-top);
         right: var(--toastify-toast-right);
         align-items: end;
+        /* enforce placement in case global layout affects positioning */
+        left: auto !important;
+        bottom: auto !important;
+        transform: translateX(0) !important;
     }
     .Toastify__toast-container--bottom-left {
         bottom: var(--toastify-toast-bottom);
